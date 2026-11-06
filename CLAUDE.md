@@ -5,6 +5,26 @@ Sean Anderson's personal portfolio website, deployed at **seanka.github.io**. Bu
 
 The revamp (Phase 3.0) replaced the old macOS Finder sidebar layout with a **bento grid single-page design**. No routing, no sidebar. All content lives on one scrollable page of cards.
 
+## Public Repository
+
+**This repo is public on GitHub.** Anything committed, including its git history, can be read by anyone, recruiters included. Deleting a file later does not remove it from history.
+
+- Never write private information into any committed file: Markdown docs and specs, `CLAUDE.md`, code comments, or commit messages. Private means:
+  - phone numbers
+  - email addresses other than the one the live site already shows
+  - salary, offer or job-search details
+  - employer-internal or unreleased product information
+  - credentials, API keys and tokens
+- Secrets stay out of source the same way `src/Data/Remotes/Base/FirebaseConfig.ts` already does (gitignored).
+- Private files such as CVs, profile exports and personal notes live outside the repo, or in files listed in `.git/info/exclude`. That list is local to this clone and never pushed. Excluded files don't exist in worktree or cloud sessions.
+- Check every new doc against this list before writing it. If a task needs private facts, ask Sean where they should live instead of committing them.
+
+## Docs
+
+Project specs and design docs live in `docs/`.
+
+- `docs/DESIGN.md`: visual and content direction for the revamp after 3.0. Read it before any UI work. The antislop skills (end of this file) treat it as the design source.
+
 ## Tech Stack
 - **Framework:** React 18 + TypeScript + Vite
 - **UI Library:** Chakra UI v2
@@ -273,3 +293,17 @@ npm run deploy     # deploys to gh-pages
 ```
 
 Deploy: `gh-pages` to `https://seanka.github.io/React-Portfolio-Web`
+
+<!-- antislop:start -->
+## antislop
+For UI, copy, people, mobile layout, or code comments work, read these installed skill files directly (use these paths even if a same-named global skill exists):
+- Core filter, always on: `antislop`: `.claude/skills/antislop/SKILL.md`
+- UI / visual: `antislop-ui`: `.claude/skills/antislop-ui/SKILL.md`
+- Copy & text: `antislop-copywriting`: `.claude/skills/antislop-copywriting/SKILL.md`
+- People: `antislop-human`: `.claude/skills/antislop-human/SKILL.md`
+- Mobile / responsive: `antislop-layoutmobile`: `.claude/skills/antislop-layoutmobile/SKILL.md`
+Before starting, follow the core's "Two Usage Modes" section in strict order: explicit session instruction first, then global preference, then ask. A session instruction always wins. For a resolved mode, say `antislop active: <mode> (session override).` or `antislop active: <mode> (global preference).` once before presenting findings or making edits, using the actual mode and source. Acknowledging the user's request without naming the source does not replace this notice.
+Only an explicit choice of antislop during or after selects a session mode. A request to review, audit, or avoid file edits does not select a mode; read the global preference in that case. Another skill's mode does not select antislop's mode.
+If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
+To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
+<!-- antislop:end -->
