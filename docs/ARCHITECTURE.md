@@ -72,10 +72,11 @@ public/                    favicon (and the cover photo, if D3 is accepted)
 firestore.rules            security rules, committed for review (CONTENT-MODEL.md §6)
 src/
   main.tsx                 renders <App />
-  config.ts                site constants: fallback email, base URL
+  config.ts                site constants: fallback email
   app/
     App.tsx                skip link, <Header>, <main> with sections in page order
     theme.ts               read, apply and toggle the theme
+    ThemeToggle.tsx        the header button
   content/                 everything Firestore
     firestore.ts           app init from env, Firestore lite instance
     raw.ts                 document types exactly as stored
@@ -88,11 +89,13 @@ src/
     resources.ts           one hook per kind of content (useProfile, useWorkHistory, useProjects, ...)
   sections/                one folder per page section, in page order
     Header/  Intro/  FeaturedWork/  Projects/  Experience/  SkillsEducation/  Contact/
-  ui/                      shared primitives (§7)
+  ui/                      shared primitives (§7), one component per file, plus icons.tsx for control glyphs
   styles/
+    index.css              the one entry: Tailwind, then tokens, base and components
     tokens.css             theme variables and the Tailwind @theme mapping
-    base.css               cursor, focus ring, skip link, reduced motion
-  assets/icons/            brand SVGs (LinkedIn, GitHub, email, WhatsApp, Instagram)
+    base.css               page colors, cursor, focus ring
+    components.css         dialog and disclosure CSS, with their motion
+  assets/icons/            brand mark paths (LinkedIn, GitHub, email, WhatsApp, Instagram)
 ```
 
 **Naming.** Folders lowercase; components PascalCase, one component per file, named exports. Hooks and utilities camelCase. Add a `@/` path alias for `src/` in `tsconfig.json` and `vite.config.ts`, which ends imports like `../../../../../Domain/...`.

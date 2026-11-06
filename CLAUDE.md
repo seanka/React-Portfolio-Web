@@ -67,7 +67,7 @@ Firestore security rules live in `firestore.rules` and deploy on their own with 
 
 ## Current code (3.0, being replaced)
 
-- `src/main.tsx` renders `BentoViewController` inside `ChakraProvider`. No router.
+- Since phase 3, `src/main.tsx` renders the 4.0 `App`, so none of the 3.0 code below runs any more. It stays in the tree for reference until phase 5 deletes it.
 - `src/content/firestore.ts` initializes the Firebase app from the env variables. It is the first 4.0 file; 3.0's `BaseRemote.ts` uses it.
 - `src/Data/Remotes`: one data source class per area (`HomeDataSource`, `AboutDataSource`, `PortolioDataSource`, filename typo included). `Base/BaseRemote.ts` initializes Firestore and runs queries.
 - `src/Domain`: entity types and repository interfaces.
@@ -75,7 +75,7 @@ Firestore security rules live in `firestore.rules` and deploy on their own with 
 - `src/Presentation/Modules/Components`: the projects grid and dialog, and the work timeline.
 - `src/Presentation/Modules/About/ViewController/Component`: older views. `TechSkillsView`, `TechSkillCard` and the two education cards are still used by bento cards; `EducationView` and the work views are dead.
 - `src/Presentation/Common`: Embla carousel, full-screen image viewer, spinner.
-- `src/Common`: enums, sort helpers, image imports. `src/Resources`: SF Pro fonts and icons.
+- `src/Common`: enums, sort helpers, image imports. `src/Resources`: icons. Phase 3 deleted the SF Pro fonts.
 - Firestore collections: `home-v2`, `about-v2`, `portfolio-v2`. 4.0 switches to the v4 collections instead.
 - Styling: Chakra `Box` and `Text` carrying Tailwind v4 classes with hardcoded hex colors.
 

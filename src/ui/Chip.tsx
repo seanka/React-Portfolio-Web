@@ -1,0 +1,26 @@
+import type { ButtonHTMLAttributes } from "react";
+
+import { cx } from "./cx";
+
+export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-pressed"> {
+  pressed: boolean;
+}
+
+/** The project filter: a toggle button with aria-pressed. The active chip takes the accent fill. */
+export function Chip({ pressed, className, type = "button", ...props }: ChipProps) {
+  return (
+    <button
+      type={type}
+      aria-pressed={pressed}
+      className={cx(
+        "inline-flex min-h-11 items-center rounded-control border px-4 text-meta font-medium",
+        "motion-safe:transition-colors motion-safe:duration-(--duration-hover)",
+        pressed
+          ? "border-accent bg-accent text-on-accent"
+          : "border-control-border text-fg-body hover:bg-surface-raised active:border-fg active:bg-surface-raised",
+        className,
+      )}
+      {...props}
+    />
+  );
+}

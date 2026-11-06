@@ -1,0 +1,116 @@
+/*
+ * Design tokens from docs/DESIGN.md sections 3 to 6. This is the only file with hex colors.
+ * Tailwind's defaults are cleared for colors, type, weights, radii, shadows and breakpoints,
+ * so a class can only name a value the design defines.
+ */
+
+@theme {
+  --color-*: initial;
+
+  /* System stack: SF on Apple devices, with nothing shipped (DESIGN.md section 5). */
+  --font-*: initial;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* 400 body, 500 meta and labels, 700 headings, 900 for the name only. */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  /* Type roles. Nothing goes below 14px. */
+  --text-*: initial;
+  --text-name: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  --text-name--line-height: 1.05;
+  --text-name--letter-spacing: -0.02em;
+  --text-heading: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --text-heading--line-height: 1.2;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.4;
+
+  /* Spacing steps are multiples of 4px. The design uses 1, 2, 3, 4, 6, 8, 12, 14, 16 and 24. */
+  --spacing: 0.25rem;
+
+  /* No pill shapes. Screenshots get about 14% of their width, set in the Screenshot primitive. */
+  --radius-*: initial;
+  --radius-card: 16px;
+  --radius-image: 12px;
+  --radius-control: 10px;
+
+  /* No shadows: surface tone shows elevation. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* Narrow below 640px, medium from 640px, wide from 1024px. */
+  --breakpoint-*: initial;
+  --breakpoint-medium: 40rem;
+  --breakpoint-wide: 64rem;
+
+  /* Reading sections and visual sections. */
+  --container-text: 45rem;
+  --container-wide: 70rem;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-fg: var(--text);
+  --color-fg-body: var(--text-body);
+  --color-fg-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-control-border: var(--control-border);
+  --color-divider: var(--divider);
+}
+
+/* Light until the theme script in index.html sets data-theme before first paint. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --surface: #ffffff;
+  --surface-raised: #ebe9e3;
+  --text: #1a1a1a;
+  --text-body: #4a4945;
+  --text-muted: #5c5a55;
+  --accent: #b93a1a;
+  --on-accent: #ffffff;
+  --control-border: #85837d;
+  --divider: #e2e0d9;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --surface: #2a2a2a;
+  --surface-raised: #363636;
+  --text: #ffffff;
+  --text-body: #c0c0c0;
+  --text-muted: #a6a6a6;
+  --accent: #f47c5c;
+  --on-accent: #1e1e1e;
+  --control-border: #7a7a7a;
+  --divider: #3a3a3a;
+}
+
+:root {
+  /* The dialog scrim, the same in both themes. */
+  --scrim: rgb(0 0 0 / 0.6);
+
+  /* MOTION 1 (DESIGN.md section 6): motion only confirms the visitor's own action. */
+  --duration-hover: 120ms;
+  --duration-dialog-in: 200ms;
+  --duration-dialog-out: 150ms;
+  --duration-filter: 150ms;
+  --duration-disclosure: 200ms;
+  --duration-reduced: 100ms;
+}

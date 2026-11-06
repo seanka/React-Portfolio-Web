@@ -1,0 +1,13 @@
+/* The one stylesheet entry. Order matters: tokens, then the base layer, then component CSS. */
+@import "tailwindcss" source("../");
+
+/* 3.0 folders. Their classes stay out of the CSS until phase 5 deletes them. */
+@source not "../Common";
+@source not "../Data";
+@source not "../Domain";
+@source not "../Presentation";
+@source not "../Resources";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
