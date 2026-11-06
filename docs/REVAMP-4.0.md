@@ -101,6 +101,7 @@ Build each section against DESIGN.md §3 to §7 with its loading, error and empt
 ## Phase 5: remove 3.0 code
 
 - Delete `src/Presentation`, `src/Domain`, `src/Data`, `src/Common` and `src/Resources`, plus the remaining 3.0 dependencies: Chakra, Emotion, Framer Motion, Embla autoplay and `html-react-parser`.
+- Remove the 3.0 folder lists from `.eslintrc.cjs` and `scripts/check-tokens.mjs`, and the `FirebaseConfig.ts` line from `.gitignore`.
 - Bump `package.json` to `4.0.0`.
 - This removes code only. The v1 and v2 collections stay in Firestore.
 

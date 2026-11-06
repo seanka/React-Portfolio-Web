@@ -17,7 +17,7 @@ Sean Anderson's portfolio site, live at https://seanka.github.io/React-Portfolio
   - salary, offer or job-search details
   - employer-internal or unreleased product information
   - credentials, API keys and tokens
-- Secrets stay out of source. Today that is the gitignored `src/Data/Remotes/Base/FirebaseConfig.ts`; from 4.0 phase 1 it is `.env.local`, ignored by the `*.local` rule.
+- Secrets stay out of source. Firebase config lives in `.env.local`, ignored by the `*.local` rule.
 - Private files such as CVs, profile exports and personal notes live outside the repo, or in files listed in `.git/info/exclude`. That list is local to this clone and never pushed. Excluded files don't exist in worktree or cloud sessions.
 - Check every new doc against this list before writing it. If a task needs private facts, ask Sean where they should live instead of committing them.
 
@@ -51,21 +51,24 @@ npm run dev        # local dev server
 npm run build      # tsc, then vite build into dist/
 npm run preview    # serve the built dist/
 npm run lint       # eslint, zero warnings allowed
+npm run test       # vitest
+npm run check:tokens  # fails on hex colors in class names
 ```
 
-Phase 1 adds `npm run test` (Vitest) and `npm run check:tokens`.
+Lint and `check:tokens` skip the 3.0 folders (`src/Common`, `Data`, `Domain`, `Presentation`, `Resources`) until phase 5 deletes them. `.github/workflows/check.yml` runs lint, `check:tokens`, test and build on every pull request, with no secrets.
 
-**Local setup.** The app needs Firebase config to fetch anything, and none is committed. Until phase 1, create `src/Data/Remotes/Base/FirebaseConfig.ts` exporting `FirebaseConfig` and `AppCheckKey`, in the shape the "Create Config" step of `.github/workflows/deploy.yml` writes. After phase 1, copy `.env.example` to `.env.local` and fill it in. Ask Sean for the values.
+**Local setup.** The app needs Firebase config to fetch anything, and none is committed. Copy `.env.example` to `.env.local` and fill it in. Ask Sean for the values. Without it, the build still passes and fetching fails with an error naming the missing variables.
 
 ## Deploy
 
-Pushing to `master` runs `.github/workflows/deploy.yml`. It writes the Firebase config from repository secrets, builds, and publishes `dist/` to the `gh-pages` branch. There is no `npm run deploy`. Vite's `base` is `/React-Portfolio-Web/`.
+Pushing to `master` runs `.github/workflows/deploy.yml`. It passes the Firebase config from repository secrets as `VITE_FIREBASE_*` env variables, builds, and publishes `dist/` to the `gh-pages` branch. There is no `npm run deploy`. Vite's `base` is `/React-Portfolio-Web/`. `dist/` is gitignored.
 
-`dist/` is still committed from an old local build. CI ignores it, and phase 1 untracks it.
+Firestore security rules live in `firestore.rules` and deploy on their own with `firebase deploy --only firestore:rules`, from a Google account with access to the Firebase project. Pushing to `master` doesn't deploy them.
 
 ## Current code (3.0, being replaced)
 
-- `src/main.tsx` renders `BentoViewController` inside `ChakraProvider`. No router; `react-router-dom` is installed but unused.
+- `src/main.tsx` renders `BentoViewController` inside `ChakraProvider`. No router.
+- `src/content/firestore.ts` initializes the Firebase app from the env variables. It is the first 4.0 file; 3.0's `BaseRemote.ts` uses it.
 - `src/Data/Remotes`: one data source class per area (`HomeDataSource`, `AboutDataSource`, `PortolioDataSource`, filename typo included). `Base/BaseRemote.ts` initializes Firestore and runs queries.
 - `src/Domain`: entity types and repository interfaces.
 - `src/Presentation/Modules/Bento`: the page grid, its cards, and `BentoViewModel`, which fetches everything and holds page state.
@@ -74,7 +77,7 @@ Pushing to `master` runs `.github/workflows/deploy.yml`. It writes the Firebase 
 - `src/Presentation/Common`: Embla carousel, full-screen image viewer, spinner.
 - `src/Common`: enums, sort helpers, image imports. `src/Resources`: SF Pro fonts and icons.
 - Firestore collections: `home-v2`, `about-v2`, `portfolio-v2`. 4.0 switches to the v4 collections instead.
-- Styling: Chakra `Box` and `Text` carrying Tailwind v4 classes with hardcoded hex colors. `tailwind.config.js` is in v3 format and Tailwind v4 never loads it.
+- Styling: Chakra `Box` and `Text` carrying Tailwind v4 classes with hardcoded hex colors.
 
 <!-- antislop:start -->
 ## antislop

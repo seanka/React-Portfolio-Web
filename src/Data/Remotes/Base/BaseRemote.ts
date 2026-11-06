@@ -1,4 +1,3 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
 import {
   Firestore,
   collection,
@@ -10,7 +9,7 @@ import {
   where,
 } from "firebase/firestore";
 
-import { FirebaseConfig } from "./FirebaseConfig";
+import { firebaseApp } from "@/content/firestore";
 
 import { RemoteCollectionRequest } from "../../../Domain/Entities/Core/RemoteCollectionRequest";
 
@@ -53,13 +52,7 @@ let firestoreInstance: Firestore | null = null;
 export function firestore(): Firestore {
   if (firestoreInstance) return firestoreInstance;
 
-  if (!FirebaseConfig || typeof FirebaseConfig !== "object") {
-    throw new Error("FirebaseConfig is missing or invalid.");
-  }
-
-  const app = getApps().length === 0 ? initializeApp(FirebaseConfig) : getApp();
-
-  firestoreInstance = initializeFirestore(app, {
+  firestoreInstance = initializeFirestore(firebaseApp(), {
     localCache: persistentLocalCache(),
   });
 
