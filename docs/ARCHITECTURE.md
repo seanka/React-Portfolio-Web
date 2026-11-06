@@ -6,7 +6,7 @@ How the 4.0 code is built: stack, folders, data flow, theming, accessibility, pe
 - `docs/CONTENT-MODEL.md` covers the Firestore data and the rules that clean it.
 - `docs/REVAMP-4.0.md` is the build order and the definition of done.
 
-Written 2026-11-06 from a full scan of the 3.0 code on branch `revamp-4.0.0`.
+Written 2026-11-06 from a full scan of the 3.0 code on branch `revamp-4.0.0`. Updated the same day after the v4 Firestore collections were created and decisions D1, D2, D4 and D5 were made (§12).
 
 ## 1. Goals
 
@@ -37,7 +37,7 @@ Each row is fixed by the 4.0 structure described below, not patched in 3.0.
 | 12 | Firebase config is a gitignored TS file that only CI generates. Without it `tsc` fails, so a fresh clone can't build. The generated `AppCheckKey` is never read. | `BaseRemote.ts:13`, `.github/workflows/deploy.yml` | Env variables (§10) |
 | 13 | `dist/` is committed (last built June 2026) although CI builds and deploys it. It holds the SF Pro font files. | repo root | Untrack `dist/` (§10) |
 | 14 | Nine self-hosted SF Pro `.woff` files (1.5 MB in `src/Resources/Fonts`, plus an unused `Academy Engraved LET Fonts.ttf`). | `index.css` | System font stack (DESIGN.md §5) |
-| 15 | Firestore HTML in `description` is rendered by `html-react-parser` with no tag allowlist. | `PortfolioItemView.tsx:131` | Allowlist (§5.4) |
+| 15 | Firestore HTML in `description` is rendered by `html-react-parser` with no tag allowlist. | `PortfolioItemView.tsx:131` | Plain text in the v4 data (§5.4) |
 | 16 | `<title>` is "seanka". No meta description, no link-preview tags. | `index.html` | §8 |
 | 17 | Dead code and dependencies, listed in §3 and §4. `@vitejs/plugin-react` is installed but missing from `vite.config.ts`, so there is no Fast Refresh. | various | Phase 1 cleanup |
 
@@ -53,9 +53,9 @@ Each row is fixed by the 4.0 structure described below, not patched in 3.0.
 | `tailwindcss`, `@tailwindcss/vite` v4 | Keep | Tokens live in CSS (§6). |
 | `firebase` | Keep, import `firebase/firestore/lite` | The site only does one-time reads. Lite drops realtime listeners and the IndexedDB cache, which is most of the Firestore weight. Trade-off: repeat visits refetch, which is fine for a page a recruiter reads once. |
 | `embla-carousel-react` | Keep | Manual carousel for screenshots (DESIGN.md §8). |
-| `html-react-parser` | Keep, with an allowlist | Project descriptions in Firestore are HTML today. Load it with the project dialog, not up front. |
+| `html-react-parser` | Drop | Project text in the v4 collections is plain strings, so there is no HTML to parse (CONTENT-MODEL.md §2). |
 | `@chakra-ui/react`, `@emotion/react`, `@emotion/styled` | Drop | Only `Box`, `Text`, `Image`, `Tooltip` and `Divider` are used, and each is a plain element. Chakra's global reset and color-mode system overlap Tailwind preflight and the `data-theme` toggle. |
-| `framer-motion` | Drop (decision D1) | MOTION 1 leaves four transitions: dialog fade and rise, grid cross-fade, disclosure height, hover. CSS does all four, and one `prefers-reduced-motion` block covers them. |
+| `framer-motion` | Drop (D1, decided) | MOTION 1 leaves four transitions: dialog fade and rise, grid cross-fade, disclosure height, hover. CSS does all four, and one `prefers-reduced-motion` block covers them. |
 | `embla-carousel-autoplay` | Drop | Autoplay is dropped (DESIGN.md §8). |
 | `embla-carousel-auto-height`, `react-router-dom`, `localforage`, `match-sorter`, `sort-by` | Drop | Never imported. |
 | `gh-pages` | Drop | Deploys go through GitHub Actions. There is no `deploy` script, so `npm run deploy` doesn't exist. |
@@ -67,8 +67,9 @@ Each row is fixed by the 4.0 structure described below, not patched in 3.0.
 The 3.0 layers (Common, Data, Domain, Presentation, with ViewController and ViewModel) map onto a flatter tree. The MVVM split stays: a section component is the view, its `use…` hook is the view model, and `content/` is the model. Repository interfaces go, since each had one implementation and nothing was ever injected through them.
 
 ```
-index.html                 static shell, theme script, meta tags, cover photo preload
-public/                    cover photo, favicon
+index.html                 static shell, theme script, meta tags, preconnects
+public/                    favicon (and the cover photo, if D3 is accepted)
+firestore.rules            security rules, committed for review (CONTENT-MODEL.md §6)
 src/
   main.tsx                 renders <App />
   config.ts                site constants: fallback email, base URL
@@ -81,7 +82,7 @@ src/
     types.ts               clean domain types the UI uses
     mappers.ts             raw to domain: publish filters, sorting, current role, derived years
     mappers.test.ts
-    queries.ts             fetchProfile, fetchExperience, fetchSkills, fetchEducation, fetchProjects
+    queries.ts             one function per v4 collection, each filtered on published == true
     useResource.ts         shared fetch state with cache and retry
   sections/                one folder per page section, in page order
     Header/  Intro/  FeaturedWork/  Projects/  Experience/  SkillsEducation/  Contact/
@@ -106,7 +107,7 @@ src/
 | `Presentation/Modules/Bento/ViewModel/BentoViewModel.ts` | One hook per section |
 | `Presentation/Modules/Bento`, `Components`, `About` | `sections/*` |
 | `Presentation/Common/Carousel` | `ui/Carousel.tsx` |
-| `Presentation/Common/FullScreenModal`, `SpinnerLoader` | Removed (decision D2; §5.3) |
+| `Presentation/Common/FullScreenModal`, `SpinnerLoader` | Removed (D2, decided; §5.3) |
 
 ## 5. Data flow
 
@@ -128,7 +129,13 @@ Domain types are strict where the mapper guarantees a value (a `Job` always has 
 - `retry()` clears the cache entry and fetches again.
 - No data-fetching library. A handful of one-shot reads doesn't need one.
 
-Projects fetch the category list, then each category's detail subcollection in parallel, because thumbnails need `image[0]` from the detail docs. This stays inside the Projects and FeaturedWork hooks, so it no longer delays the intro.
+**Queries.** One flat query per v4 collection, plus a single doc read for `profile/main`. All of them run in parallel, and each section waits only for the ones it needs.
+
+- Every query includes `where("published", "==", true)`. The security rules reject any query without it (CONTENT-MODEL.md §6).
+- Queries never use `orderBy`. The mappers sort, so no composite indexes are needed.
+- FeaturedWork and Projects share the `projects` and `projectCategories` results through the cache.
+
+The site never reads the v1 or v2 collections.
 
 ### 5.3 Section states
 
@@ -140,9 +147,9 @@ Every data section renders through one `SectionState` wrapper with the three sta
 
 Sections that combine queries degrade in parts. If work history fails, Intro still renders without the "Now" line, and Experience shows the error.
 
-### 5.4 Rich text
+### 5.4 Text
 
-Project descriptions stay HTML for 4.0 (CONTENT-MODEL.md §5). Parse with an allowlist: `p`, `br`, `ul`, `ol`, `li`, `strong`, `em`, `a`. Other tags render their text only. Links get `rel="noopener noreferrer"`, and any `href` that isn't `https:` or `mailto:` is dropped.
+Project and education text is plain strings in arrays (CONTENT-MODEL.md §2): `description[]` renders as paragraphs, and `features[]`, `responsibilities[]` and `highlights[]` render as lists. Nothing is parsed as HTML, and nothing uses `dangerouslySetInnerHTML`. Links only come from `links[]`, as real `<a href>` elements with `rel="noopener noreferrer"`.
 
 ## 6. Styling and theming
 
@@ -213,15 +220,20 @@ Everything interactive is built once in `ui/` and reused. This is where R-26, R-
 - `<title>` and `<meta name="description">` naming Sean and his role, using the job title settled in DESIGN.md §9.
 - Open Graph and Twitter card tags (`og:title`, `og:description`, `og:image` at an absolute URL, `og:url`), so links shared on LinkedIn or chat show a preview.
 - The theme script (§6).
-- A preload for the cover photo: `<link rel="preload" as="image" href="%BASE_URL%cover.webp" fetchpriority="high">`.
+- `<link rel="preconnect">` to `firestore.googleapis.com` and `firebasestorage.googleapis.com`, so both connections open while the JS loads.
 
-**Cover photo (decision D3).** Today the photo URL comes from Firestore, so the browser can't start downloading it until the JS bundle has run and the query has returned. LCP waits on both. Recommendation: ship the photo as a static file in `public/` with fixed `width` and `height`, preloaded from the HTML. The facts stay in Firestore; the photo is an asset that rarely changes. Sean provides the file (R-23). The `<img>` uses `fetchpriority="high"` and is never lazy. In React 18 write the attribute lowercase, `fetchpriority`; React 19 accepts `fetchPriority`.
+**Cover photo (D3, open).** The photo URL comes from `profile.coverPhoto` in Firestore, so the browser can't start downloading it until the JS bundle has run and the profile read has returned. LCP waits on both.
+
+- **Until D3 is decided:** render it from Firestore with its stored `width` and `height`, so nothing shifts when it arrives.
+- **If D3 is accepted:** ship the photo as a static file in `public/`, and preload it from the HTML with `<link rel="preload" as="image" href="%BASE_URL%cover.webp" fetchpriority="high">`. The facts stay in Firestore; the photo is an asset that rarely changes. Sean provides the file (R-23).
+
+Either way, the `<img>` uses `fetchpriority="high"` and is never lazy. In React 18 write the attribute lowercase, `fetchpriority`; React 19 accepts `fetchPriority`.
 
 ## 9. Performance
 
 - **Budget:** initial JS under 400 KB decoded. Read it from the `vite build` output and record it in the pull request.
-- **Code-split** the project dialog with `React.lazy`. It pulls in `html-react-parser`, which no one needs until they open a project.
-- **Media:** every `<img>` has `width` and `height` or a CSS `aspect-ratio`. Firestore images carry no dimensions today, so thumbnails sit in fixed-ratio boxes with `object-fit: cover`, and screenshots use the phone ratio. CONTENT-MODEL.md §5 adds optional `width` and `height`.
+- **Code-split** the project dialog and the carousel with `React.lazy` if the budget needs it. No one needs them until they open a project or reach the featured section.
+- **Media:** every `<img>` gets the `width` and `height` stored with it in Firestore (CONTENT-MODEL.md §2). Thumbnails still sit in fixed-ratio boxes with `object-fit: cover`, and screenshots use the phone ratio.
 - **Lazy loading:** images below the fold get `loading="lazy" decoding="async"`. The cover photo never does.
 - **Numbers:** report only what was measured, with how and where (R-40). Lab numbers from the browser pane are labelled as lab numbers.
 
@@ -236,7 +248,9 @@ Everything interactive is built once in `ui/` and reused. This is where R-26, R-
 
 These values end up in the public bundle anyway, since Firebase web config identifies the project and doesn't authorize anything. What protects the data is Firestore security rules, which must deny public writes (CONTENT-MODEL.md §6). Keeping the values out of source still follows the repo rule in `CLAUDE.md`. If config is missing, `firestore.ts` throws one clear error, and every section shows its error state.
 
-**App Check (decision D4).** CI writes an `AppCheckKey` that no code reads. Either initialize App Check with it, or delete the secret and the line that writes it.
+**App Check (D4, decided).** CI writes an `AppCheckKey` that no code reads. Delete the line that writes it from `deploy.yml`, and the `FIREBASE_APP_CHECK_KEY` repository secret.
+
+**Security rules.** Commit `firestore.rules` with the rules from CONTENT-MODEL.md §6, and deploy them with the Firebase CLI (`firebase deploy --only firestore:rules`). Keep the v1 and v2 read rules in the file unchanged, since the live 3.0 site depends on them until 4.0 ships.
 
 **Repo hygiene.**
 
@@ -255,17 +269,18 @@ These values end up in the public bundle anyway, since Firebase web config ident
 
 ## 11. Verification
 
-- **Unit tests** (`content/mappers.test.ts`) cover the rules in CONTENT-MODEL.md §4: publish filters, ordering with `position: 0`, roles newest first, one current role, derived years, featured selection and exclusion from the grid.
+- **Unit tests** (`content/mappers.test.ts`) cover the rules in CONTENT-MODEL.md §4: publish filters, ordering (including ties and `order: 0`), roles newest first, one current role, years from `iosSince`, featured selection and exclusion from the grid, broken references.
 - **Click-through** before calling any phase done (R-35). Run `npm run build && npm run preview`, then use every control at 320, 768 and 1280px, in light and dark, keyboard only, and with reduced motion on. Record element by element what happened, and check the console stays clean.
 - **Failure check:** block Firestore in dev tools and confirm every section shows its error state with a working Retry and `mailto:`.
 - **Contrast:** any color that isn't in DESIGN.md §4 gets checked with `python3 -I .claude/skills/antislop-human/contrast-check.py` before it's used.
 - **Delivery Gate:** the antislop gate report goes in the pull request that ships 4.0.
 
-## 12. Decisions for Sean
+## 12. Decisions
 
-| # | Decision | Recommendation |
+| # | Decision | Status |
 |---|---|---|
-| D1 | Drop Framer Motion for CSS transitions | Drop. DESIGN.md §6 currently mentions `MotionConfig`. If you agree, that line changes to "CSS transitions only". |
-| D2 | Drop the full-screen image viewer inside the project dialog | Drop. The dialog already shows screenshots large, and a modal on a modal is the hardest pattern to make accessible. |
-| D3 | Cover photo as a static file instead of a Firestore URL | Static file, for LCP. Needs the image from you. |
-| D4 | App Check: wire it up or delete the unused secret | Delete, unless you've seen abuse of the Firestore reads. |
+| D1 | Drop Framer Motion for CSS transitions | **Decided 2026-11-06: drop.** All motion is CSS (DESIGN.md §6). |
+| D2 | Drop the full-screen image viewer inside the project dialog | **Decided 2026-11-06: drop.** The dialog already shows screenshots large, and a modal on a modal is the hardest pattern to make accessible. |
+| D3 | Cover photo as a static file instead of a Firestore URL | **Open.** Recommendation: static file, for LCP (§8). Needs the image from Sean. |
+| D4 | App Check: wire it up or delete the unused secret | **Decided 2026-11-06: delete** the secret and the CI line (§10). |
+| D5 | Read the v4 collections directly, or through one generated snapshot doc | **Decided 2026-11-06: read directly.** Edits show on the next page load with no publish step, and each section fails and retries on its own. The cost is about 42 reads per visit (CONTENT-MODEL.md §6). If reads ever run out, the alternative is a publish script that writes one public snapshot doc for the site to read, which brings it to 1 read per visit. |

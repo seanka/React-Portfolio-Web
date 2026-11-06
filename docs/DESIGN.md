@@ -30,7 +30,7 @@ Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
 - **Firestore is the single source of truth** for everything the site shows (Sean decided this on 2026-11-06). The CV and LinkedIn are copied from it, never the other way round. To change a fact, fix it in Firestore first, then copy it to the CV and LinkedIn in the same sitting.
 - **One version of every fact.** Job titles, dates, employers and metrics read the same in all three places. The CV may show fewer entries than the site, but never different ones.
 - **Metrics carry their context.** Each number says what was measured, for which feature, at which job. App Store rank, rating and download counts change over time, so they show an "as of" month and year, or they don't show at all.
-- **Years of experience is derived, not typed.** Count it from the work entries using one stated rule (for example, from the first iOS role) and use the same figure everywhere.
+- **Years of experience come from one field.** `profile.iosSince` holds the month Sean's iOS work started, and the site works out the years from it, so the figure never goes stale. Use the same figure everywhere.
 - **Known mismatches** between the CV, LinkedIn and the site as of 2026-11-06 are listed in section 9. Fix them before the revamp ships, since the new layout puts these facts in the first screen.
 
 ## 3. Layout
@@ -57,9 +57,9 @@ One column, read top to bottom. No bento grid, no routing.
 - **Lead app (wide screens):** text on the left (about 40%): app name, one sentence on what it does, Sean's role, stack as plain text, links. 3 to 5 screenshots on the right (about 60%).
 - **Lead app (narrow screens):** text first, then the screenshots in a manual swipe carousel contained inside the section, so the page never scrolls sideways.
 - **Also shipped:** 1 or 2 smaller cards, each with name, one line and one screenshot, opening the project dialog. Two across on wide screens, stacked on narrow ones.
-- **Candidates:** the Fore Coffee app and Klik Indomaret 2.0, the two apps the CV and LinkedIn lead with. Neither is in the portfolio collection today (it holds Poke Peek, Moovi ID and Hunting as mobile projects), so both need entries before this section can be built.
+- **Which apps:** chosen in Firestore, not in code. Fore Coffee and Klik Indomaret 2.0 have had project entries since 2026-11-06.
 - **Employer apps:** link the App Store page and describe Sean's part (features he owned, not the whole app). Show only screenshots that are already public (App Store listing) or that the employer allows.
-- **Data:** Firestore needs a way to mark featured apps and their order (for example a `featured` number on the portfolio item). Only mobile projects with real screenshots qualify.
+- **Data:** the `featured` number on a project marks it and sets its order: 1 is the lead, 2 and 3 are "also shipped" (CONTENT-MODEL.md §2). Only mobile projects with real screenshots qualify.
 
 ### Breakpoints
 
@@ -193,7 +193,7 @@ MOTION 1: nothing moves unless the visitor did something. Motion only confirms t
 
 **Not allowed:** page-load entrances, staggered fade-ups, scroll reveals, parallax, autoplay, scale-in thumbnails, anything that loops (pulse, float, spin outside a loading state).
 
-**Reduced motion:** under `prefers-reduced-motion: reduce`, every transition above becomes instant, or an opacity change of 100ms or less. The carousel still follows a finger drag (that's direct manipulation), but arrow and thumbnail moves jump without sliding. Framer Motion gets `MotionConfig reducedMotion="user"`; CSS transitions sit inside `@media (prefers-reduced-motion: no-preference)`.
+**Reduced motion:** under `prefers-reduced-motion: reduce`, every transition above becomes instant, or an opacity change of 100ms or less. The carousel still follows a finger drag (that's direct manipulation), but arrow and thumbnail moves jump without sliding. All motion is CSS (ARCHITECTURE.md §12, D1), and transitions sit inside `@media (prefers-reduced-motion: no-preference)`.
 
 ## 7. Components and states
 
@@ -250,7 +250,7 @@ MOTION 1: nothing moves unless the visitor did something. Motion only confirms t
 ## 9. Open items for Sean
 
 1. **Reference sites:** send them, then update section 2 and re-check the dials.
-2. **Featured apps:** Fore Coffee or Klik Indomaret 2.0 as the lead, what goes in "also shipped", and which screenshots are allowed in public. Both apps need portfolio entries in Firestore first.
+2. **Featured apps:** picked and set in Firestore. Still needed: screenshots at iPhone proportions that are public or employer-approved, and App Store links for Fore Coffee and Klik Indomaret 2.0.
 3. **Contact links for an iOS-hiring audience:** add GitHub if there's public code. Decide whether Instagram and WhatsApp stay.
 4. **Light theme background:** confirm the warm off-white `#F4F3EF`, or ask for a cooler one (re-check contrast).
 5. **Reconcile the content.** Pick one version of each of the facts below, fix Firestore, then copy to the CV and LinkedIn. Compared on 2026-11-06 from the CV PDF, the LinkedIn profile export and the live site:
@@ -270,3 +270,12 @@ MOTION 1: nothing moves unless the visitor did something. Motion only confirms t
 | Fore and Klik Indomaret apps | Lead the summary | Lead the summary | Missing from Projects |
 
 The LinkedIn About text also shows literal `&amp;` and `&nbsp;` and is missing line breaks.
+
+**Settled in the v4 Firestore collections (2026-11-06):**
+- Years of experience now come from `iosSince` and read 4+, matching the CV and the LinkedIn headline.
+- Indomaret ends Nov 2025.
+- Hunting runs Apr 2023 to Jun 2024.
+- Fore Coffee and Klik Indomaret 2.0 have project entries.
+- The Fore conversion metric and the 90% figure follow LinkedIn's wording; the CV still differs.
+
+The other rows are still open.

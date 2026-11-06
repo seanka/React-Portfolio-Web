@@ -1,194 +1,159 @@
 # CONTENT-MODEL.md
 
-The Firestore data behind the site: what is stored today, which section reads what, the rules that clean it, and the fields 4.0 adds.
+The Firestore data behind the site: the v4 collections 4.0 reads, the rules that clean them, the security rules, and the older collections kept as backup.
 
 - Firestore is the single source of truth for every fact on the site (DESIGN.md §2). Fix a fact there first, then copy it to the CV and LinkedIn.
 - Code that applies these rules lives in `src/content/` (ARCHITECTURE.md §5).
 
-Written 2026-11-06 from the 3.0 code. Field lists come from the TypeScript types and the queries, so a document can hold fields the code never reads. Check the Firebase console before deleting anything.
+Rewritten 2026-11-06, the day the v4 collections were created.
 
-## 1. Ground rule: additive changes only
+## 1. Ground rules
 
-The live 3.0 site reads the same collections. Until 4.0 ships:
+- **The data is shaped by what it is, not by where it sits on the page.** A job is a job and a project is a project. The next redesign changes the code, not the collections.
+- **4.0 reads only the v4 collections** listed in §2.
+- **v1 and v2 are a permanent backup.** The live 3.0 site reads v2. Never write to, migrate or delete any v1 or v2 collection (§7).
+- **Doc IDs are slugs**: lowercase letters, digits and dashes, such as `poke-peek`. Never display text.
+- **Dates are strings:** `"YYYY-MM"` everywhere, with `"YYYY"` also allowed for education. They sort as text and read clearly in the console.
+- **One `published` flag per doc** (except `profile`). Only `published: true` docs reach the site.
+- **No layout state or icon URLs.** Link types and categories are keys; the code draws icons and labels from them.
 
-- **Add** fields and documents. 3.0 ignores fields it doesn't know.
-- **Don't rename, move or delete** existing fields or documents. 3.0 would break on the live site.
-- Legacy fields get cleaned up after 4.0 ships (§7).
+## 2. Collections
 
-## 2. What is stored today
+### `profile/main`
 
-```
-home-v2/                            query: categoryPublished == true, orderBy position
-  INTRODUCTION                      the only doc the site reads
-    greeting          string        the name, shown as the main heading
-    headline          string        "Engineered iOS apps for 5+ years"
-    summary           string        three claims joined with " • "
-    coverImage        string        photo URL
-    demographic[]     {icon, title, value, position}   location, nationality; icon is an emoji
-    interest[]        {icon, title, value, position}   hobby, favorite food
-    contact           map of {url, image, position, published}   image is an icon URL
+One doc.
 
-about-v2/
-  WORK-EXP/data/{companyId}
-    title             string        company
-    location          string
-    position          number        higher = more recent (sorted descending)
-    duration          string        free text
-    currentWork       boolean
-    detail[]          {division, duration, employment, description}
-                                    stored oldest first; division is the role title,
-                                    duration is free text ("Sept 2022 - Jun 2023"),
-                                    description is never shown
-  TECH-SKILLS/data/{groupName}      the doc ID is shown as the group heading
-    position, published, expanded
-    data[]            {alt, image, title, hover, makeLarge}   hover is the tooltip text
-  EDU/data/FORMAL
-    title
-    data              map of {organization, field, degree, grade, duration,
-                              description[], image, position, published}
-  EDU/data/INFORMAL
-    title             "Certifications and Licenses"
-    data              map of {organization, image, position, published,
-                              data[]: {title, issued "YYYY-MM", credential URL}}
-  {EDU, WORK-EXP, TECH-SKILLS}      parent docs with title, position, categoryPublished;
-                                    read by requestAboutV2(), which nothing calls
+| Field | Type | Notes |
+|---|---|---|
+| `name` | string | The page's only `h1`. |
+| `pitch` | string | One line under the name. `{iosYears}` is replaced with the derived years (rule 4). |
+| `iosSince` | `"YYYY-MM"` | The month Sean's iOS work started. The only input for years of experience. |
+| `location` | string | Intro location line. |
+| `interests` | string | One line for Contact, in Sean's words. |
+| `contactInvite` | string | The short invitation above "Email me". |
+| `links[]` | `{ type, url, published }` | Array order is display order. `type`: `email`, `linkedin`, `github`, `instagram`, `whatsapp`. |
+| `coverPhoto` | `{ url, alt, width, height }` | Unless decision D3 moves the photo into the repo (ARCHITECTURE.md §8). |
+| `summary`, `nationality` | string | Kept from v2, not yet placed by DESIGN.md (§8). |
 
-portfolio-v2/{categoryId}           query: categoryPublished == true, orderBy position
-  title, position, categoryPublished
-  data[]              {title, created, published}   the project list for the grid
-  data/{projectTitle}               detail doc; its ID must equal the title above
-    description       string        HTML
-    image[]           {alt, image, title, hover}
-    externalLink[]    {url, icon, title}            icon is an image URL
-    published         boolean
-```
+### `jobs/{slug}`
 
-`portfolio` and `home-contact` (v1 collections) are still named in `Collection.ts`, but nothing has read them since 3.0.
+| Field | Type | Notes |
+|---|---|---|
+| `company`, `location` | string | |
+| `roles[]` | `{ title, team?, employment, start, end? }` | `employment`: `full-time`, `contract`, `internship`, `self-employed`. A role with no `end` is the current role. Leave the field out; don't write `null` or "Present". |
+| `published` | boolean | |
 
-### Problems in the current model
+### `projects/{slug}`
 
-1. **Projects are joined by title.** A detail doc is found by matching its ID to the title in the category's `data[]`. Renaming a project in one place breaks the link silently, and 3.0 then opens a dialog that says "No detail available."
-2. **Two publish flags per project**, one in the brief list and one on the detail doc. Both must be true.
-3. **Display text used as IDs.** Skill group headings and filter chip IDs are document IDs.
-4. **Dates are free text.** "Nov 2025 - Present", "Sept 2022 - Jun 2023", "2019 - 2023". They can't be sorted reliably or used to derive years of experience, and "Present" goes stale when a job ends (one already has, see DESIGN.md §9).
-5. **Role order is implied.** `detail[]` is stored oldest first and the UI reverses it. Two components then disagree on which role is current (ARCHITECTURE.md §2, row 7).
-6. **Presentation state in content.** `expanded` and `makeLarge` are layout switches, not content.
-7. **Icons as content.** Emoji in `demographic`/`interest`, and icon image URLs for contacts and project links. DESIGN.md §7 wants real brand marks bundled with the site and visible labels.
-8. **Publish rules differ by collection.** Informal education checks `published`, formal education doesn't. The `about-v2` parent docs have `categoryPublished`, but nothing reads them.
-9. **Type drift.** `About.categoryPublished` is typed as a string but filtered as a boolean. `HomeIntroduction.contact` is typed as an array of maps but read as one map. Informal education is cast with `as any`.
+| Field | Type | Notes |
+|---|---|---|
+| `title` | string | |
+| `category` | string | A `projectCategories` doc ID. |
+| `date` | `"YYYY-MM"` | When the project started. The grid sorts newest first. |
+| `featured` | number or `null` | 1 is the lead, 2 and 3 are "also shipped" (rule 5). |
+| `jobId` | string or `null` | A `jobs` doc ID, for work done at a job. |
+| `role` | string | Sean's role on the project. Required for featured apps. |
+| `stack` | string[] | Shown as plain text. Required for featured apps. |
+| `summary` | string | One sentence on what it is. |
+| `description[]`, `features[]`, `responsibilities[]` | string[] | Plain text, one paragraph or bullet per item. No HTML. |
+| `images[]` | `{ url, alt, width, height }` | The first image is the thumbnail. `alt` names the app and the screen. |
+| `links[]` | `{ type, url }` | `type`: `app-store`, `play-store`, `github`, `website`, `demo`, `dashboard`, `video`. |
+| `published` | boolean | |
 
-## 3. What each 4.0 section reads
+### `projectCategories/{slug}`
+
+`label` (full name), `shortLabel` (for filter chips and the empty message), `order` (number), `published`.
+
+### `skills/{slug}`
+
+`title`, `order`, `published`, and `items[]` of `{ name, logo }`, where `logo` is an image URL. The name is always shown next to the logo.
+
+### `education/{slug}`
+
+`institution`, `program`, `degree` (optional), `grade`, `start`, `end`, `highlights[]`, `logo` (image URL), `published`.
+
+### `certifications/{slug}`
+
+One doc per certificate: `title`, `issuer`, `issuerLogo`, `issued` (`"YYYY-MM"`), `credentialUrl`, `published`. The code groups them by issuer.
+
+## 3. What each section reads
 
 | Section (DESIGN.md §3) | Reads |
 |---|---|
 | Header | Nothing. Its links depend on which sections rendered. |
-| Intro | `home-v2/INTRODUCTION`: name, pitch, location, contacts. Work history for the "Now" line. Cover photo from a static file if decision D3 holds (ARCHITECTURE.md §8). |
-| Featured iOS work | Portfolio detail docs with `featured` set. |
-| More projects | Portfolio categories and every published project that isn't featured. |
-| Experience | `about-v2/WORK-EXP/data`. |
-| Skills and education | `about-v2/TECH-SKILLS/data`, `about-v2/EDU/data`. |
-| Contact | `home-v2/INTRODUCTION`: contacts, `contactInvite`, `interestsLine`. |
-
-Not placed by DESIGN.md: `summary`, `demographic` (other than location), `coverImage`. See §8.
+| Intro | `profile/main` (name, pitch, location, links), and `jobs` for the "Now" line. |
+| Featured iOS work | `projects` with `featured` set. |
+| More projects | `projectCategories`, and `projects` without `featured`. |
+| Experience | `jobs`. |
+| Skills and education | `skills`, `education`, `certifications`. |
+| Contact | `profile/main` (links, `contactInvite`, `interests`). |
 
 ## 4. Normalization rules
 
-These are the contract for `src/content/mappers.ts`, and each one has a unit test. A rule marked *after migration* applies once the field in §5 exists. Until then the mapper falls back to the 3.0 behavior noted.
+These are the contract for `src/content/mappers.ts`. Each one has a unit test.
 
-1. **Published.** An entry shows only when `published === true`. A project also needs its category's `categoryPublished === true` and both of its own flags. Work entries have no flag and always show. *Before switching*, set `published: true` explicitly on formal education entries, since 3.0 never checked it there.
-2. **Order.** Ascending `position`. A missing position sorts last, `0` is a real position, and ties keep stored order. Exceptions:
-   - Jobs: newest first by their latest role `start` *after migration*; until then by `position` descending, as today.
-   - Roles within a job: newest first by `start` *after migration*; until then the stored array reversed.
-   - Projects in the grid: newest `created` first.
+1. **Published.** Queries ask for `published == true`, and the security rules enforce it (§6). Profile links with `published: false` are dropped by the mapper. A project in an unpublished category is dropped too.
+2. **Order.**
+   - Jobs: newest first, by their latest role `start`.
+   - Roles: newest first, by `start`.
+   - Projects in the grid: newest `date` first.
    - Featured projects: ascending `featured`.
-   - Certifications within an issuer: newest `issued` first.
-3. **Current role.** A job is current when one of its roles has no `end` *after migration*; until then, when `currentWork` is true. The current role is that job's newest role. The Intro "Now" line and the accent in Experience both read this one result.
-4. **Years of iOS experience.** Whole years from the earliest `start` among roles marked `ios: true`, to today, floored, shown as "N+". The mapper substitutes it for the `{iosYears}` token in any profile string, such as `headline`. If no role is marked, the mapper drops that string and logs an error. No number is better than a wrong one (R-17).
-5. **Featured.** A project is featured when `featured` is a whole number of 1 or more and it has at least one screenshot. The lowest number is the lead; at most 3 show (lead plus two "also shipped"). Featured projects are left out of the More projects grid.
-6. **Project join.** A brief entry whose detail doc is missing or unpublished is dropped, with a console warning. A card that opens onto nothing is a dead control.
-7. **Text.** Strings are trimmed, and an empty string counts as missing.
+   - Education: newest `end` first.
+   - Certifications: newest `issued` first, then grouped by issuer.
+   - Skills and categories: ascending `order`. Ties keep their order.
+3. **Current role.** The role with no `end`. The Intro "Now" line and the accent in Experience both read this one result. If more than one role has no `end`, the newest wins and the mapper logs a warning.
+4. **Years of iOS experience.** Whole years from `iosSince` to today, floored, shown as "N+", and substituted for `{iosYears}`. If `iosSince` is missing or malformed, the mapper drops the string that uses the token and logs an error. No number is better than a wrong one (R-17).
+5. **Featured.** A project is featured when `featured` is a whole number of 1 or more and it has at least one image. The lowest number is the lead, and at most 3 show. Featured projects are left out of the More projects grid.
+6. **References.** A project whose `category` doesn't match a published category is dropped. A `jobId` that doesn't match a job is ignored. Both log a warning.
+7. **Text.** Strings are trimmed, an empty string counts as missing, and empty array items are dropped.
 8. **Links.** Only `https:` and `mailto:` URLs pass. Others are dropped with a warning.
-9. **Images.** Entries without a URL are dropped. A missing `alt` falls back to "<project title> screenshot <n>" with a warning, so gaps show up during the build.
+9. **Images.** Entries without a URL are dropped. A missing `alt` falls back to "<project title> screenshot <n>" with a warning.
 10. **No mutation, no randomness.** Mappers return new objects, and the same input always gives the same output.
 
-## 5. Fields 4.0 adds
+## 5. Editing content
 
-All optional for 3.0, which ignores them. "Needed" means the 4.0 section can't be built properly without it.
-
-### `home-v2/INTRODUCTION`
-
-| Field | Type | Needed | Purpose |
-|---|---|---|---|
-| `location` | string | Yes | Intro location line. Replaces looking it up in `demographic` by title. |
-| `contactInvite` | string | Yes | The Contact section's short invitation. Sean writes it. |
-| `interestsLine` | string | Yes | Interests as one line in Contact (DESIGN.md §3). Sean writes it. |
-| `contact.<key>.type` | `"email" \| "linkedin" \| "github" \| "instagram" \| "whatsapp"` | Yes | Picks the bundled brand icon and the label. Replaces `image`. |
-| `headline` | string | No change | May contain `{iosYears}` (rule 4). |
-
-### `about-v2/WORK-EXP/data/{companyId}`
-
-| Field | Type | Needed | Purpose |
-|---|---|---|---|
-| `detail[].start` | `"YYYY-MM"` | Yes | Sorting, date display, years of experience. |
-| `detail[].end` | `"YYYY-MM"`, absent while current | Yes | "Present" shows only for a role with no end. |
-| `detail[].ios` | boolean | Yes, if the headline uses `{iosYears}` | Marks roles that count toward years of iOS experience. Which roles count is Sean's call. |
-
-Dates are formatted in code from `start` and `end`, so every range on the site reads the same way.
-
-### `about-v2/TECH-SKILLS/data/{groupId}`
-
-| Field | Type | Needed | Purpose |
-|---|---|---|---|
-| `title` | string | Yes | Group heading, instead of the doc ID. |
-| `data[].title` | string | Yes | Visible skill name next to the logo (DESIGN.md §7). 3.0 shows it only as a tooltip. |
-
-Order the groups with `position` so software development and iOS come first (DESIGN.md §3).
-
-### `about-v2/EDU/data/FORMAL`
-
-Set `published: true` explicitly on each entry (rule 1).
-
-### `portfolio-v2/{categoryId}`
-
-| Field | Type | Needed | Purpose |
-|---|---|---|---|
-| `shortTitle` | string | No | Shorter label for filter chips and the empty message ("IoT" for "Internet of Things"). Falls back to `title`. |
-
-### `portfolio-v2/{categoryId}/data/{projectTitle}`
-
-| Field | Type | Needed | Purpose |
-|---|---|---|---|
-| `featured` | number | For featured apps | 1 is the lead, 2 and 3 are "also shipped" (rule 5). Mobile projects with real screenshots only. |
-| `summary` | string | For featured apps | One sentence on what the app does. |
-| `role` | string | For featured apps | Sean's part: the features he owned, not the whole app (DESIGN.md §3). |
-| `stack` | string[] | For featured apps | Shown as plain text, not chips. |
-| `externalLink[].type` | `"app-store" \| "github" \| "website"` | Yes | Picks the icon and the button label, such as "View on the App Store". Replaces `icon`. |
-| `image[].width`, `image[].height` | number | No | Real dimensions, to avoid layout shift. Without them, screenshots use the phone ratio and other images a fixed thumbnail ratio. |
-
-**Alt text:** every `image[].alt` names the app and the screen (DESIGN.md §7).
-
-**New projects:** the Fore Coffee app and Klik Indomaret 2.0 each need a detail doc in the mobile category, a matching entry in that category's `data[]` (same title, `published: true`), and screenshots that are public or employer-approved (DESIGN.md §3 and §9).
+- **Day to day:** edit in the Firebase console. Changes show on the next page load.
+- **Adding a project:** create `projects/<slug>` with every field from §2, and `published: false` until it has images and alt text. Set `featured` only on a mobile project with real screenshots at iPhone proportions (DESIGN.md §3).
+- **Changing years of experience:** change `iosSince`, never the pitch text.
+- **Bulk edits:** Sean has a local import script (not in this repo). It does a dry run first, only ever writes the seven v4 collections, and never deletes.
 
 ## 6. Security rules
 
-The Firestore rules are not in this repo, and the web config is readable in the deployed bundle, which is normal for Firebase. So the rules are the only thing stopping a stranger from writing to the database. Project descriptions are rendered as HTML, so an open write rule would let anyone put links on the site.
+The Firebase web config is readable in the deployed bundle, which is normal for Firebase, so the rules are the only thing protecting the data. They aren't in this repo yet. Commit them as `firestore.rules` so they can be reviewed. They aren't secret.
 
-- Check in the Firebase console that every collection allows public reads and denies all writes. Console edits use admin access and aren't affected.
-- Consider committing the rules as `firestore.rules`. They aren't secret, and a file in the repo can be reviewed.
+For the v4 collections:
 
-## 7. Cleanup after 4.0 ships
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profile/{id} {
+      allow read: if true;
+    }
+    match /{collection}/{id} {
+      allow read: if collection in ['jobs', 'projects', 'projectCategories', 'skills',
+                                    'education', 'certifications']
+                  && resource.data.published == true;
+    }
+    // Keep the existing v1 and v2 read rules here unchanged.
+    // No write rules: console and admin edits bypass security rules.
+  }
+}
+```
 
-Once the live site runs 4.0, these can go. Confirm in the console that nothing else reads them first.
+- **Drafts stay private.** A doc with `published: false` can't be read by the public, and a query must include `where("published", "==", true)` or it is rejected as a whole. That's why every query in `src/content/queries.ts` filters on it.
+- **Watch for a catch-all.** Rules add up: if any rule allows a read, the read goes through. A catch-all such as `match /{document=**} { allow read: if true; }` makes the drafts public again. If the current rules have one, replace it with explicit read rules for the v1 and v2 collections.
+- **Writes are denied.** No rule allows writes, and the Firebase console and the Admin SDK aren't affected by rules.
+- **Read cost.** The site reads each published doc on every visit, about 42 reads today. On the free Spark plan that allows roughly 1,200 visits a day before reads start failing for the rest of the day. ARCHITECTURE.md §12 (D5) records the alternative if that ever becomes a problem.
 
-- Work: `duration` (job and role), `currentWork`.
-- Skills: `expanded`, `makeLarge`, `hover`.
-- Home: `demographic[].icon`, `interest[].icon`, `contact.*.image`, and `coverImage` if the photo moves to a static file.
-- Portfolio: `externalLink[].icon`.
-- The v1 collections `portfolio` and `home-contact`, and the `about-v2` parent docs if nothing reads them.
-- Later, an optional `slug` per project to replace the join by title.
+## 7. The v1 and v2 backup
+
+The live 3.0 site reads `home-v2`, `about-v2` and `portfolio-v2`. Nothing has read `about-data`, `about-sections`, `home-contact-data`, `portfolio-category` or `portfolio-data` since 3.0. All of them stay in Firestore permanently as a backup:
+
+- No code, script or migration writes to them or deletes them.
+- After 4.0 ships, nothing reads them, and that is fine.
+- `home-v2/RUNNING` (the running stats removed in 3.0) lives only there.
 
 ## 8. Open questions
 
-1. **`summary`** (the three claims joined with " • ") has no place in DESIGN.md §3. Fold it into the pitch, move parts to Contact, or drop it.
-2. **Nationality** is stored in `demographic` but not placed in DESIGN.md §3. Keep it or drop it.
-3. **Which roles count as iOS** for `{iosYears}`. This settles the "years of experience" mismatch in DESIGN.md §9.
+1. **`summary` and `nationality`** are kept in `profile/main`, but DESIGN.md §3 has no place for them. Place them or leave them unused.

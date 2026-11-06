@@ -29,13 +29,15 @@ Specs live in `docs/`. Read the one that matches the task before starting.
 |---|---|
 | `docs/DESIGN.md` | Any UI or copy work. Layout, tokens, type, motion, states. It wins on visual questions, and the antislop skills treat it as the design source. |
 | `docs/ARCHITECTURE.md` | Any code work. Stack, folders, data flow, theming, primitives, performance, CI. Also the list of 3.0 problems (§2) and decisions waiting on Sean (§12). |
-| `docs/CONTENT-MODEL.md` | Anything that reads or changes Firestore. Current schema, the normalization rules, the fields 4.0 adds. |
+| `docs/CONTENT-MODEL.md` | Anything that reads or changes Firestore. The v4 collections, the normalization rules, the security rules, and the v1/v2 backup. |
 | `docs/REVAMP-4.0.md` | Picking up revamp work. Phases, what blocks each one, and when each counts as done. Temporary, removed after 4.0 ships. |
 
 ## Working rules
 
 - **Build 4.0, don't extend 3.0.** The 3.0 code is deleted in phase 5. Fix its bugs by building the 4.0 version, not by patching it.
-- **Firestore is the source of truth for facts.** Don't type names, titles, dates or metrics into code or docs; read them from Firestore. Until 4.0 ships, Firestore changes are additive only, because the live site reads the same collections (CONTENT-MODEL.md §1).
+- **Firestore is the source of truth for facts.** Don't type names, titles, dates or metrics into code or docs; read them from Firestore.
+- **4.0 reads only the v4 collections** (`profile`, `jobs`, `projects`, `projectCategories`, `skills`, `education`, `certifications`).
+- **Never write to or delete the v1 and v2 collections.** The live 3.0 site reads v2, and Sean keeps both as a permanent backup (CONTENT-MODEL.md §7).
 - **Colors come from tokens.** No hex values in class names. No Tailwind default palette.
 - **Controls are native.** Actions are `<button>`, navigation is `<a href>`. No clickable `div`.
 - **No em dashes** in UI text, docs, comments or commit messages (antislop R-02).
@@ -71,7 +73,7 @@ Pushing to `master` runs `.github/workflows/deploy.yml`. It writes the Firebase 
 - `src/Presentation/Modules/About/ViewController/Component`: older views. `TechSkillsView`, `TechSkillCard` and the two education cards are still used by bento cards; `EducationView` and the work views are dead.
 - `src/Presentation/Common`: Embla carousel, full-screen image viewer, spinner.
 - `src/Common`: enums, sort helpers, image imports. `src/Resources`: SF Pro fonts and icons.
-- Firestore collections: `home-v2`, `about-v2`, `portfolio-v2` (map in CONTENT-MODEL.md §2).
+- Firestore collections: `home-v2`, `about-v2`, `portfolio-v2`. 4.0 switches to the v4 collections instead.
 - Styling: Chakra `Box` and `Text` carrying Tailwind v4 classes with hardcoded hex colors. `tailwind.config.js` is in v3 format and Tailwind v4 never loads it.
 
 <!-- antislop:start -->
