@@ -1,4 +1,5 @@
 import { type FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
+import { type Firestore, getFirestore } from "firebase/firestore/lite";
 
 // Values come from .env.local in dev and from repository secrets in CI.
 // They are public in the built bundle; the Firestore security rules protect the data.
@@ -31,4 +32,9 @@ export function firebaseApp(): FirebaseApp {
     messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
     appId: env.VITE_FIREBASE_APP_ID,
   });
+}
+
+// Firestore lite: one-time reads only, without realtime listeners or the offline cache.
+export function db(): Firestore {
+  return getFirestore(firebaseApp());
 }

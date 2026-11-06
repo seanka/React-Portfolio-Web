@@ -84,6 +84,8 @@ src/
     mappers.test.ts
     queries.ts             one function per v4 collection, each filtered on published == true
     useResource.ts         shared fetch state with cache and retry
+    useResource.test.ts
+    resources.ts           one hook per kind of content (useProfile, useWorkHistory, useProjects, ...)
   sections/                one folder per page section, in page order
     Header/  Intro/  FeaturedWork/  Projects/  Experience/  SkillsEducation/  Contact/
   ui/                      shared primitives (§7)
