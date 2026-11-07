@@ -15,7 +15,10 @@ export interface SectionStateProps<T> {
   resource: Resource<T>;
   /** Names what's loading, such as "Loading projects…". */
   loadingText: string;
-  /** Min-height classes close to the loaded section at each breakpoint, so nothing jumps. */
+  /**
+   * Min-height classes close to the loaded section at each breakpoint, so nothing jumps while
+   * loading. The error state doesn't keep it: a short message in a tall empty box reads as broken.
+   */
   reserveClassName: string;
   children: (data: T) => ReactNode;
 }
@@ -24,7 +27,10 @@ export function SectionState<T>({ resource, loadingText, reserveClassName, child
   if (resource.status === "ready") return <>{children(resource.data)}</>;
 
   return (
-    <div role="status" className={cx("flex flex-col items-start gap-4", reserveClassName)}>
+    <div
+      role="status"
+      className={cx("flex flex-col items-start gap-4", resource.status === "loading" && reserveClassName)}
+    >
       {resource.status === "loading" ? (
         <p className="text-fg-muted">{loadingText}</p>
       ) : (

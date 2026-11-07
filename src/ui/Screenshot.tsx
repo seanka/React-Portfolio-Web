@@ -14,11 +14,14 @@ export interface ScreenshotProps {
 }
 
 /**
- * An app screenshot at its true proportions, with a corner radius of about 14% of its width so it
- * reads as a phone screen (DESIGN.md section 2). The wrapper is a size container for the cqw unit.
+ * An app screenshot at its true proportions. A single phone screen (taller than wide) gets a
+ * corner radius of about 14% of its width so it reads as a phone (DESIGN.md section 2); the
+ * wrapper is a size container for that cqw unit. A wide image, such as several screens composed
+ * into one, gets the standard image radius instead, so its corners don't clip the phones in it.
  */
 export function Screenshot({ image, eager = false, className }: ScreenshotProps) {
-  const ratio = image.width && image.height ? `${image.width} / ${image.height}` : PHONE_RATIO;
+  const sized = Boolean(image.width && image.height);
+  const phone = !sized || (image.height ?? 0) > (image.width ?? 0);
   return (
     <div className={cx("@container", className)}>
       <img
@@ -28,8 +31,11 @@ export function Screenshot({ image, eager = false, className }: ScreenshotProps)
         height={image.height}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className="block h-auto w-full bg-surface-raised object-cover"
-        style={{ aspectRatio: ratio, borderRadius: "14cqw" }}
+        className={cx("block h-auto w-full bg-surface-raised object-cover", !phone && "rounded-image")}
+        style={{
+          aspectRatio: sized ? `${image.width} / ${image.height}` : PHONE_RATIO,
+          borderRadius: phone ? "14cqw" : undefined,
+        }}
       />
     </div>
   );

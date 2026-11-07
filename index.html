@@ -20,6 +20,9 @@
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Open both connections while the JS loads: content reads, then the cover photo (the LCP image). -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
     <title>seanka</title>
   </head>
   <body>

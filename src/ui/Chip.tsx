@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import { type ButtonHTMLAttributes, forwardRef } from "react";
 
 import { cx } from "./cx";
 
@@ -7,9 +7,13 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
 }
 
 /** The project filter: a toggle button with aria-pressed. The active chip takes the accent fill. */
-export function Chip({ pressed, className, type = "button", ...props }: ChipProps) {
+export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
+  { pressed, className, type = "button", ...props },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type={type}
       aria-pressed={pressed}
       className={cx(
@@ -23,4 +27,4 @@ export function Chip({ pressed, className, type = "button", ...props }: ChipProp
       {...props}
     />
   );
-}
+});

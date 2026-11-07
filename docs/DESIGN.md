@@ -46,7 +46,7 @@ One column, read top to bottom. No bento grid, no routing.
 | 2 | Featured iOS work | wide | One lead app shown large, plus 1 or 2 smaller "also shipped" cards. No chips. |
 | 3 | More projects | wide | Category filter chips and a grid of thumbnails. Featured apps are left out here so they don't repeat. |
 | 4 | Experience | text | Vertical timeline, current role first. |
-| 5 | Skills and education | text | Skills grouped (software development and iOS first), then education. Certifications sit behind a disclosure button. |
+| 5 | Skills and education | wide | Skills grouped (software development and iOS first), then education. Certifications sit behind a disclosure button. Wide, so the two columns on wide screens get about 540px each; at 720px the education column ran three times taller than the skills. |
 | 6 | Contact | text | Short invitation, "Email me" as the one primary action, LinkedIn and other links, interests as one human line (from Firestore; currently travelling and tonkatsu). |
 
 - **Widths:** text sections max 720px for readable line length. Wide sections (featured, projects) max 1120px. This change in width is the main rhythm break (RHYTHM 2): narrow reading sections, wide visual sections.

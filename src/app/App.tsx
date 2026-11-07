@@ -1,8 +1,16 @@
+import { Contact } from "@/sections/Contact/Contact";
+import { Experience } from "@/sections/Experience/Experience";
+import { FeaturedWork } from "@/sections/FeaturedWork/FeaturedWork";
 import { Header } from "@/sections/Header/Header";
+import { Intro } from "@/sections/Intro/Intro";
+import { Projects } from "@/sections/Projects/Projects";
+import { SkillsEducation } from "@/sections/SkillsEducation/SkillsEducation";
 
-import { PrimitivesPreview } from "./PrimitivesPreview";
+import { usePageTitle } from "./usePageTitle";
 
+/** One column in page order (DESIGN.md section 3). Each section loads, fails and retries on its own. */
 export function App() {
+  usePageTitle();
   return (
     <>
       <a
@@ -13,8 +21,12 @@ export function App() {
       </a>
       <Header />
       <main id="main" className="flex flex-col gap-14 pb-24 wide:gap-24">
-        {/* Phase 3 only. Phase 4 replaces it with the sections in page order. */}
-        <PrimitivesPreview />
+        <Intro />
+        <FeaturedWork />
+        <Projects />
+        <Experience />
+        <SkillsEducation />
+        <Contact />
       </main>
     </>
   );

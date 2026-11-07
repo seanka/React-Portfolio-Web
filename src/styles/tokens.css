@@ -57,6 +57,19 @@
   /* Reading sections and visual sections. */
   --container-text: 45rem;
   --container-wide: 70rem;
+
+  /* No looping animations (MOTION 1). The project grid fades in when the filter changes. */
+  --animate-*: initial;
+  --animate-fade-in: fade-in var(--duration-filter) ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @theme inline {

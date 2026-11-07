@@ -77,6 +77,7 @@ src/
     App.tsx                skip link, <Header>, <main> with sections in page order
     theme.ts               read, apply and toggle the theme
     ThemeToggle.tsx        the header button
+    usePageTitle.ts        names the tab from Firestore: name and current role
   content/                 everything Firestore
     firestore.ts           app init from env, Firestore lite instance
     raw.ts                 document types exactly as stored
@@ -89,6 +90,8 @@ src/
     resources.ts           one hook per kind of content (useProfile, useWorkHistory, useProjects, ...)
   sections/                one folder per page section, in page order
     Header/  Intro/  FeaturedWork/  Projects/  Experience/  SkillsEducation/  Contact/
+    shared/                the project card, thumbnail and dialog, date and label formatting
+    visibility.ts          whether each section renders; the header links follow it
   ui/                      shared primitives (§7), one component per file, plus icons.tsx for control glyphs
   styles/
     index.css              the one entry: Tailwind, then tokens, base and components
