@@ -11,8 +11,6 @@ node_modules
 dist
 *.local
 
-/src/Data/Remotes/Base/FirebaseConfig.ts
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

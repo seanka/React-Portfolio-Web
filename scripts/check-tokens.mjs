@@ -3,17 +3,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// 3.0 folders. They keep their hex classes until phase 5 deletes them.
-const legacy = ["Common", "Data", "Domain", "Presentation", "Resources"].map((dir) =>
-  join("src", dir),
-);
-
 const hexInBrackets = /\[[^\]\s"'`]*#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])[^\]\s"'`]*\]/g;
 
 const files = readdirSync("src", { recursive: true })
   .map((path) => join("src", String(path)))
-  .filter((path) => /\.(tsx?|css)$/.test(path))
-  .filter((path) => !legacy.some((dir) => path.startsWith(dir + "/")));
+  .filter((path) => /\.(tsx?|css)$/.test(path));
 
 const hits = [];
 for (const file of files) {

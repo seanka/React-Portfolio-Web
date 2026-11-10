@@ -55,7 +55,7 @@ npm run test       # vitest
 npm run check:tokens  # fails on hex colors in class names
 ```
 
-Lint and `check:tokens` skip the 3.0 folders (`src/Common`, `Data`, `Domain`, `Presentation`, `Resources`) until phase 5 deletes them. `.github/workflows/check.yml` runs lint, `check:tokens`, test and build on every pull request, with no secrets.
+`.github/workflows/check.yml` runs lint, `check:tokens`, test and build on every pull request, with no secrets.
 
 **Local setup.** The app needs Firebase config to fetch anything, and none is committed. Copy `.env.example` to `.env.local` and fill it in. Ask Sean for the values. Without it, the build still passes and fetching fails with an error naming the missing variables.
 
@@ -65,19 +65,18 @@ Pushing to `master` runs `.github/workflows/deploy.yml`. It passes the Firebase 
 
 Firestore security rules live in `firestore.rules` and deploy on their own with `firebase deploy --only firestore:rules`, from a Google account with access to the Firebase project. Pushing to `master` doesn't deploy them.
 
-## Current code (3.0, being replaced)
+## Current code (4.0)
 
-- Since phase 3, `src/main.tsx` renders the 4.0 `App`, so none of the 3.0 code below runs any more. It stays in the tree for reference until phase 5 deletes it.
-- `src/content/firestore.ts` initializes the Firebase app from the env variables. It is the first 4.0 file; 3.0's `BaseRemote.ts` uses it.
-- `src/Data/Remotes`: one data source class per area (`HomeDataSource`, `AboutDataSource`, `PortolioDataSource`, filename typo included). `Base/BaseRemote.ts` initializes Firestore and runs queries.
-- `src/Domain`: entity types and repository interfaces.
-- `src/Presentation/Modules/Bento`: the page grid, its cards, and `BentoViewModel`, which fetches everything and holds page state.
-- `src/Presentation/Modules/Components`: the projects grid and dialog, and the work timeline.
-- `src/Presentation/Modules/About/ViewController/Component`: older views. `TechSkillsView`, `TechSkillCard` and the two education cards are still used by bento cards; `EducationView` and the work views are dead.
-- `src/Presentation/Common`: Embla carousel, full-screen image viewer, spinner.
-- `src/Common`: enums, sort helpers, image imports. `src/Resources`: icons. Phase 3 deleted the SF Pro fonts.
-- Firestore collections: `home-v2`, `about-v2`, `portfolio-v2`. 4.0 switches to the v4 collections instead.
-- Styling: Chakra `Box` and `Text` carrying Tailwind v4 classes with hardcoded hex colors.
+Phase 5 deleted the 3.0 code on this branch. `master` keeps it until 4.0 merges. The layout follows `docs/ARCHITECTURE.md` §4, and imports use the `@/` alias for `src/`.
+
+- `src/main.tsx` renders `src/app/App.tsx`.
+- `src/app`: the page shell (skip link, header, sections in page order), the theme read, apply and toggle, and the tab title.
+- `src/content`: everything Firestore. `firestore.ts` sets up Firestore lite from the env variables, `queries.ts` reads the v4 collections, `mappers.ts` turns stored documents into the types the UI uses, and `resources.ts` gives one hook per kind of content. The mapper and cache tests sit next to them.
+- `src/sections`: one folder per page section, in page order. `shared/` holds the project card, thumbnail and dialog and the date and label formatting. `visibility.ts` decides which sections render, and the header links follow it.
+- `src/ui`: shared primitives, one component per file, plus `icons.tsx` for control glyphs.
+- `src/styles`: `index.css` is the one entry. It loads Tailwind, then `tokens.css`, `base.css` and `components.css`.
+- `src/assets/icons`: brand mark paths.
+- `src/config.ts`: site constants, such as the fallback email.
 
 <!-- antislop:start -->
 ## antislop
