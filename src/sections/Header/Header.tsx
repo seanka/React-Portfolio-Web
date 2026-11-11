@@ -4,8 +4,12 @@ import { useProjects, useWorkHistory } from "@/content/resources";
 import { showsExperience, showsFeatured, showsProjects } from "../visibility";
 
 /**
- * Anchor links for the sections that rendered, and the theme toggle. Not sticky (DESIGN.md
- * section 3). "Work" points at the first of Featured iOS work and More projects that rendered.
+ * Anchor links for the sections that rendered, and the theme toggle. Sticky (DESIGN.md
+ * section 3), so Contact stays one click away on a long page. "Work" points at the first of
+ * Featured iOS work and More projects that rendered.
+ *
+ * The bar is opaque and its height is the --header-height token, which anchor jumps and focus
+ * scrolling also clear (scroll-padding-top in styles/base.css).
  */
 export function Header() {
   const projects = useProjects();
@@ -18,8 +22,8 @@ export function Header() {
   links.push({ href: "#contact", label: "Contact" });
 
   return (
-    <header className="px-4 py-3 medium:px-6">
-      <div className="mx-auto flex max-w-wide items-center justify-between gap-4">
+    <header className="sticky top-0 z-10 border-b border-divider bg-bg px-4 medium:px-6">
+      <div className="mx-auto flex h-(--header-height) max-w-wide items-center justify-between gap-4">
         <nav aria-label="Sections">
           <ul className="-ml-2 flex gap-1">
             {links.map((link) => (

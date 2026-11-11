@@ -116,6 +116,9 @@
 }
 
 :root {
+  /* The sticky header: a 44px control row plus 6px above and below. */
+  --header-height: 3.5rem;
+
   /* The dialog scrim, the same in both themes. */
   --scrim: rgb(0 0 0 / 0.6);
 

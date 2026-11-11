@@ -1,16 +1,20 @@
-// Cover photo, the name (the page's only h1), the pitch, the "Now" line, location and contact links.
+// Cover photo, the name (the page's only h1), the pitch, the "Now" line, location, and the two
+// links a hiring reader uses first.
 // It reads profile/main, and jobs for the "Now" line. If jobs fail, the intro still renders
 // without that line (docs/ARCHITECTURE.md section 5.3).
 
 import { BRAND_LABELS } from "@/assets/icons/brandIcons";
 import { useProfile, useWorkHistory } from "@/content/resources";
-import type { Image, WorkHistory } from "@/content/types";
+import type { Image, ProfileLink, ProfileLinkType, WorkHistory } from "@/content/types";
 import type { Resource } from "@/content/useResource";
 import { BrandIcon } from "@/ui/BrandIcon";
 import { LinkButton } from "@/ui/LinkButton";
 import { SectionState } from "@/ui/SectionState";
 
 import { formatDate, isoDate } from "../shared/format";
+
+/** The intro shows only these. Every published link, these included, is in Contact. */
+const INTRO_LINK_TYPES: readonly ProfileLinkType[] = ["linkedin", "email"];
 
 export function Intro() {
   const profile = useProfile();
@@ -34,24 +38,29 @@ export function Intro() {
                 {data.location && (
                   <p className="mt-1 text-meta font-medium text-fg-muted">Based in {data.location}</p>
                 )}
-                {data.links.length > 0 && (
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {data.links.map((link) => (
-                      <li key={link.url}>
-                        <LinkButton href={link.url}>
-                          <BrandIcon type={link.type} />
-                          {BRAND_LABELS[link.type]}
-                        </LinkButton>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <IntroLinks links={data.links.filter((link) => INTRO_LINK_TYPES.includes(link.type))} />
               </div>
             </div>
           )}
         </SectionState>
       </div>
     </div>
+  );
+}
+
+function IntroLinks({ links }: { links: ProfileLink[] }) {
+  if (links.length === 0) return null;
+  return (
+    <ul className="mt-6 flex flex-wrap gap-2">
+      {links.map((link) => (
+        <li key={link.url}>
+          <LinkButton href={link.url}>
+            <BrandIcon type={link.type} />
+            {BRAND_LABELS[link.type]}
+          </LinkButton>
+        </li>
+      ))}
+    </ul>
   );
 }
 

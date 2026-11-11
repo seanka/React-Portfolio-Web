@@ -9,6 +9,8 @@
     -webkit-text-size-adjust: 100%;
     /* Keeps the page from shifting sideways when the dialog locks scrolling. */
     scrollbar-gutter: stable;
+    /* Anchor jumps and keyboard focus land below the sticky header, not under it. */
+    scroll-padding-top: var(--header-height);
   }
 
   body {

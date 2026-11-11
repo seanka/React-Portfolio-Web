@@ -41,13 +41,13 @@ One column, read top to bottom. No bento grid, no routing.
 
 | # | Section | Width | What it holds |
 |---|---|---|---|
-| 0 | Header | wide | Anchor links (Work, Experience, Contact) and the theme toggle. Not sticky. |
-| 1 | Intro | text | Cover photo, name (the only `h1`), one-line pitch, the "Now" line (role at company), location, contact links. |
+| 0 | Header | wide | Anchor links (Work, Experience, Contact) and the theme toggle. Sticky: an opaque `--bg` bar 56px tall with a `--divider` hairline under it, so Contact stays one click away on a long page. No blur, no shadow. Anchor jumps land below it. |
+| 1 | Intro | text | Cover photo, name (the only `h1`), one-line pitch, the "Now" line (role at company), location, and two links only: LinkedIn and email. Every other channel is in Contact. |
 | 2 | Featured iOS work | wide | One lead app shown large, plus 1 or 2 smaller "also shipped" cards. No chips. |
 | 3 | More projects | wide | Category filter chips and a grid of thumbnails. Featured apps are left out here so they don't repeat. |
 | 4 | Experience | text | Vertical timeline, current role first. |
 | 5 | Skills and education | wide | Skills grouped (software development and iOS first), then education. Certifications sit behind a disclosure button. Wide, so the two columns on wide screens get about 540px each; at 720px the education column ran three times taller than the skills. |
-| 6 | Contact | text | Short invitation, "Email me" as the one primary action, LinkedIn and other links, interests as one human line (from Firestore; currently travelling and tonkatsu). |
+| 6 | Contact | text | Short invitation with "Email me" as the one primary action, next to a list of the other channels (side by side from medium, stacked on narrow). Each row is one link: brand mark, name, and a short note on what the channel is for. Then interests as one human line (from Firestore; currently travelling and tonkatsu). |
 
 - **Widths:** text sections max 720px for readable line length. Wide sections (featured, projects) max 1120px. This change in width is the main rhythm break (RHYTHM 2): narrow reading sections, wide visual sections.
 - **Sections are not cards.** They sit on the page background, separated by space and a heading. Cards are used only for bounded objects: "also shipped" apps, project thumbnails, the project dialog.
@@ -189,7 +189,7 @@ MOTION 1: nothing moves unless the visitor did something. Motion only confirms t
 | Open project dialog | Fade plus 16px rise; close is a fade | 200ms in, 150ms out, ease-out |
 | Change project filter | Grid cross-fades; no shuffling of items | 150ms |
 | Carousel | Follows the finger on swipe; arrow or thumbnail moves one slide | Embla default |
-| Disclosure (certifications) | Height expands | 200ms |
+| Disclosure (certifications) | Height expands, up to 384px. A longer list scrolls inside its box. | 200ms |
 
 **Not allowed:** page-load entrances, staggered fade-ups, scroll reveals, parallax, autoplay, scale-in thumbnails, anything that loops (pulse, float, spin outside a loading state).
 
@@ -251,7 +251,7 @@ MOTION 1: nothing moves unless the visitor did something. Motion only confirms t
 
 1. **Reference sites:** send them, then update section 2 and re-check the dials.
 2. **Featured apps:** picked and set in Firestore. Still needed: screenshots at iPhone proportions that are public or employer-approved, and App Store links for Fore Coffee and Klik Indomaret 2.0.
-3. **Contact links for an iOS-hiring audience:** add GitHub if there's public code. Decide whether Instagram and WhatsApp stay.
+3. **Contact links for an iOS-hiring audience:** add GitHub if there's public code. Instagram and WhatsApp stay, in Contact only (decided 2026-11-11); the intro shows LinkedIn and email.
 4. **Light theme background:** confirm the warm off-white `#F4F3EF`, or ask for a cooler one (re-check contrast).
 5. **Reconcile the content.** Pick one version of each of the facts below, fix Firestore, then copy to the CV and LinkedIn. Compared on 2026-11-06 from the CV PDF, the LinkedIn profile export and the live site:
 

@@ -143,12 +143,22 @@ function EducationList({ entries }: { entries: Education[] }) {
   );
 }
 
-/** Low weight for iOS hiring, so they start collapsed (DESIGN.md section 8). */
+/**
+ * Low weight for iOS hiring, so they start collapsed (DESIGN.md section 8). Open, the list scrolls
+ * inside a box of fixed maximum height, so a long list can't push the rest of the page down.
+ * The box takes keyboard focus, so the arrow keys scroll it even where a title has no link.
+ */
 function Certifications({ groups }: { groups: CertificationGroup[] }) {
   const total = groups.reduce((count, group) => count + group.certifications.length, 0);
   return (
     <Disclosure label={`${total} certificates`}>
-      <div className="flex flex-col gap-6">
+      <div
+        role="group"
+        aria-label="Certificates"
+        tabIndex={0}
+        // `relative` keeps the hidden "(opens in a new tab)" text scrolling with its link.
+        className="relative flex max-h-96 flex-col gap-6 overflow-y-auto rounded-image border border-divider px-4 py-3"
+      >
         {groups.map((group) => (
           <div key={group.issuer}>
             <h4 className="flex items-center gap-2 font-bold text-fg">
@@ -167,13 +177,15 @@ function Certifications({ groups }: { groups: CertificationGroup[] }) {
             </h4>
             <ul className="mt-1 flex flex-col gap-1">
               {group.certifications.map((certification) => (
+                // Padding, not a fixed height, makes the 44px target, so a title that wraps to
+                // two lines keeps the same gap above its date.
                 <li key={certification.id} className="flex flex-col items-start">
                   {certification.credentialUrl ? (
-                    <TextLink href={certification.credentialUrl} className="inline-flex min-h-11 items-center">
+                    <TextLink href={certification.credentialUrl} className="inline-block py-2.5">
                       {certification.title}
                     </TextLink>
                   ) : (
-                    <span className="inline-flex min-h-11 items-center text-fg">{certification.title}</span>
+                    <span className="inline-block py-2.5 text-fg">{certification.title}</span>
                   )}
                   <time
                     dateTime={isoDate(certification.issued)}

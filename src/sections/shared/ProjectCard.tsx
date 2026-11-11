@@ -26,7 +26,7 @@ export function ProjectCard({
         <h3 className="text-title font-bold">{project.title}</h3>
         {project.summary && <p>{project.summary}</p>}
         <Button className="mt-auto self-start after:absolute after:inset-0 after:rounded-card" onClick={onOpen}>
-          See project details
+          See project details<span className="sr-only"> for {project.title}</span>
         </Button>
       </div>
     </article>

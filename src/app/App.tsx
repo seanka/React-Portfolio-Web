@@ -15,7 +15,7 @@ export function App() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-10 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:font-medium focus:text-fg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-20 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:font-medium focus:text-fg"
       >
         Skip to content
       </a>

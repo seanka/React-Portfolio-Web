@@ -84,7 +84,7 @@ Build each section against DESIGN.md §3 to §7 with its loading, error and empt
 
 | Section | Section-specific checks |
 |---|---|
-| Header | Links only for sections that rendered. The toggle's name says what it will do. Not sticky. |
+| Header | Links only for sections that rendered. The toggle's name says what it will do. Sticky, and anchor jumps land below it. |
 | Intro | One `h1`. The pitch shows years from `iosSince`. The "Now" line uses the shared current-role rule. The cover photo has its dimensions, `fetchpriority="high"` and no lazy loading. With `jobs` failing, the intro still renders without the "Now" line. |
 | Featured iOS work | Order follows `featured`. Lead app side by side on wide screens. On narrow screens the carousel stays inside the section, with no page-level horizontal scroll at 320px. "Also shipped" cards open the dialog. |
 | More projects | Featured apps excluded. Chip labels from `shortLabel`. Chips are buttons with `aria-pressed` and at least 44px tall. The grid cross-fades with no reshuffling. An empty filter shows "No … projects yet." with "Show all projects". |

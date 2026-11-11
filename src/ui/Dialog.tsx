@@ -65,7 +65,9 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
           <CloseIcon />
         </Button>
       </div>
-      <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-6 medium:px-6">{children}</div>
+      {/* `relative` keeps hidden link text, such as "(opens in a new tab)", inside this scroller.
+          Without it that text is placed against the dialog, which then scrolls as well. */}
+      <div className="relative min-h-0 overflow-y-auto overscroll-contain px-4 py-6 medium:px-6">{children}</div>
     </dialog>
   );
 }

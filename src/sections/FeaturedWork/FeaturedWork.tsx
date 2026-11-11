@@ -67,7 +67,9 @@ function LeadApp({ project, onOpen }: { project: Project; onOpen: () => void }) 
               {PROJECT_LINK_LABELS[link.type]}
             </LinkButton>
           ))}
-          <Button onClick={onOpen}>See project details</Button>
+          <Button onClick={onOpen}>
+            See project details<span className="sr-only"> for {project.title}</span>
+          </Button>
         </div>
       </div>
       {project.images.length > 0 && (
