@@ -1,0 +1,39 @@
+name: Check
+
+# Runs on every pull request with no secrets. The build works without the
+# Firebase config; only fetching at runtime needs it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check tokens
+        run: npm run check:tokens
+
+      - name: Test
+        run: npm run test
+
+      - name: Build
+        run: npm run build

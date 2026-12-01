@@ -1,11 +1,11 @@
-import ReactDOM from "react-dom/client";
-import { ChakraProvider } from "@chakra-ui/react";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
 
-import "../index.css";
-import { BentoViewController } from "./Presentation/Modules/Bento/ViewController/BentoViewController";
+import "@/styles/index.css";
+import { App } from "@/app/App";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <ChakraProvider>
-    <BentoViewController />
-  </ChakraProvider>,
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );

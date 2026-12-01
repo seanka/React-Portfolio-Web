@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Deploy with: firebase deploy --only firestore:rules
+// No rule allows writes. The Firebase console and the Admin SDK bypass security rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // v4 collections, read by 4.0 (docs/CONTENT-MODEL.md section 6).
+    // A query must filter on published == true, or it is rejected as a whole.
+    match /profile/{id} {
+      allow read: if true;
+    }
+    match /{collection}/{id} {
+      allow read: if collection in ['jobs', 'projects', 'projectCategories', 'skills',
+                                    'education', 'certifications']
+                  && resource.data.published == true;
+    }
+
+    // v1 and v2 collections, kept as a permanent backup (docs/CONTENT-MODEL.md section 7).
+    // The live 3.0 site reads v2, including the `data` subcollections.
+    match /home-v2/{document=**} {
+      allow read: if true;
+    }
+    match /about-v2/{document=**} {
+      allow read: if true;
+    }
+    match /portfolio-v2/{document=**} {
+      allow read: if true;
+    }
+    match /about-data/{document=**} {
+      allow read: if true;
+    }
+    match /about-sections/{document=**} {
+      allow read: if true;
+    }
+    match /home-contact-data/{document=**} {
+      allow read: if true;
+    }
+    match /portfolio-category/{document=**} {
+      allow read: if true;
+    }
+    match /portfolio-data/{document=**} {
+      allow read: if true;
+    }
+  }
+}
