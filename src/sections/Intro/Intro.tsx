@@ -8,6 +8,7 @@ import { useProfile, useWorkHistory } from "@/content/resources";
 import type { Image, ProfileLink, ProfileLinkType, WorkHistory } from "@/content/types";
 import type { Resource } from "@/content/useResource";
 import { BrandIcon } from "@/ui/BrandIcon";
+import { cx } from "@/ui/cx";
 import { LinkButton } from "@/ui/LinkButton";
 import { SectionState } from "@/ui/SectionState";
 
@@ -29,7 +30,13 @@ export function Intro() {
           reserveClassName="min-h-[38rem] medium:min-h-[20rem] wide:min-h-[24rem]"
         >
           {(data) => (
-            <div className="grid gap-6 medium:grid-cols-[12rem_minmax(0,1fr)] medium:items-start medium:gap-8">
+            // Two columns only with a photo. Without one, the text would land in the 12rem photo track.
+            <div
+              className={cx(
+                "grid gap-6",
+                data.coverPhoto && "medium:grid-cols-[12rem_minmax(0,1fr)] medium:items-start medium:gap-8",
+              )}
+            >
               {data.coverPhoto && <CoverPhoto image={data.coverPhoto} />}
               <div>
                 <h1 className="text-name font-black">{data.name}</h1>

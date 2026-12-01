@@ -23,7 +23,7 @@ export function Disclosure({ label, children, defaultOpen = false, className }: 
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
         className={cx(
-          "inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border px-4 text-body font-medium text-fg",
+          "inline-flex min-h-11 items-center gap-2 rounded-control border border-control-border px-4 text-base font-medium text-fg",
           "motion-safe:transition-colors motion-safe:duration-(--duration-hover)",
           "hover:bg-surface-raised active:border-fg active:bg-surface-raised",
         )}

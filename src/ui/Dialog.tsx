@@ -17,6 +17,7 @@ export interface DialogProps {
 
 export function Dialog({ open, onClose, title, children }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const pressStartedOnScrim = useRef(false);
   const titleId = useId();
@@ -27,6 +28,9 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
     if (open && !dialog.open) {
       openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       dialog.showModal();
+      // The dialog stays mounted between opens, so its scroller would keep the last position.
+      // This runs after showModal() because a closed dialog is display: none and ignores scrollTop.
+      if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
     } else if (!open && dialog.open) {
       dialog.close();
     }
@@ -67,7 +71,9 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
       </div>
       {/* `relative` keeps hidden link text, such as "(opens in a new tab)", inside this scroller.
           Without it that text is placed against the dialog, which then scrolls as well. */}
-      <div className="relative min-h-0 overflow-y-auto overscroll-contain px-4 py-6 medium:px-6">{children}</div>
+      <div ref={scrollerRef} className="relative min-h-0 overflow-y-auto overscroll-contain px-4 py-6 medium:px-6">
+        {children}
+      </div>
     </dialog>
   );
 }

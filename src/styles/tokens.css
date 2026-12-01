@@ -18,7 +18,10 @@
   --font-weight-bold: 700;
   --font-weight-black: 900;
 
-  /* Type roles. Nothing goes below 14px. */
+  /*
+   * Type roles. Nothing goes below 14px. The body role is `base`, not `body`: `--text-body` is
+   * the paragraph color below, and a same-named size here would lose to it in the cascade.
+   */
   --text-*: initial;
   --text-name: clamp(2.5rem, 2rem + 3vw, 4.5rem);
   --text-name--line-height: 1.05;
@@ -29,8 +32,8 @@
   --text-title--line-height: 1.3;
   --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   --text-lead--line-height: 1.5;
-  --text-body: 1rem;
-  --text-body--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.4;
 
@@ -115,12 +118,18 @@
   --divider: #3a3a3a;
 }
 
+/*
+ * The dialog scrim, the same in both themes. Also set on ::backdrop, which doesn't inherit
+ * custom properties from :root in older browsers (Safari before 17.4, Chrome before 122).
+ */
+:root,
+::backdrop {
+  --scrim: rgb(0 0 0 / 0.6);
+}
+
 :root {
   /* The sticky header: a 44px control row plus 6px above and below. */
   --header-height: 3.5rem;
-
-  /* The dialog scrim, the same in both themes. */
-  --scrim: rgb(0 0 0 / 0.6);
 
   /* MOTION 1 (DESIGN.md section 6): motion only confirms the visitor's own action. */
   --duration-hover: 120ms;

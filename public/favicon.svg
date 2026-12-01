@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Placeholder mark: the initial in the accent color (tokens.css), until a real icon exists. -->
+  <style>
+    rect { fill: #b93a1a; }
+    text { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #f47c5c; }
+      text { fill: #1e1e1e; }
+    }
+  </style>
+  <rect width="32" height="32" rx="7" />
+  <text x="16" y="23" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="22" font-weight="700">S</text>
+</svg>

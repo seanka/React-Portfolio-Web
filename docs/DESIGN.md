@@ -47,7 +47,7 @@ One column, read top to bottom. No bento grid, no routing.
 | 3 | More projects | wide | Category filter chips and a grid of thumbnails. Featured apps are left out here so they don't repeat. |
 | 4 | Experience | text | Vertical timeline, current role first. |
 | 5 | Skills and education | wide | Skills grouped (software development and iOS first), then education. Certifications sit behind a disclosure button. Wide, so the two columns on wide screens get about 540px each; at 720px the education column ran three times taller than the skills. |
-| 6 | Contact | text | Short invitation with "Email me" as the one primary action, next to a list of the other channels (side by side from medium, stacked on narrow). Each row is one link: brand mark, name, and a short note on what the channel is for. Then interests as one human line (from Firestore; currently travelling and tonkatsu). |
+| 6 | Contact | text | Short invitation with "Email me" as the one primary action, next to a list of the other channels (side by side from medium, stacked on narrow). Each row is one link: brand mark, name, and a short note on what the channel is for. Then interests as one human line (from Firestore). |
 
 - **Widths:** text sections max 720px for readable line length. Wide sections (featured, projects) max 1120px. This change in width is the main rhythm break (RHYTHM 2): narrow reading sections, wide visual sections.
 - **Sections are not cards.** They sit on the page background, separated by space and a heading. Cards are used only for bounded objects: "also shipped" apps, project thumbnails, the project dialog.

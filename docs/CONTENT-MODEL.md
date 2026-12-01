@@ -119,7 +119,7 @@ These are the contract for `src/content/mappers.ts`. Each one has a unit test.
 
 ## 6. Security rules
 
-The Firebase web config is readable in the deployed bundle, which is normal for Firebase, so the rules are the only thing protecting the data. They aren't in this repo yet. Commit them as `firestore.rules` so they can be reviewed. They aren't secret.
+The Firebase web config is readable in the deployed bundle, which is normal for Firebase, so the rules are the only thing protecting the data. They live in `firestore.rules`, committed so they can be reviewed, since they aren't secret. They deploy on their own with `firebase deploy --only firestore:rules`, not with the site.
 
 For the v4 collections:
 

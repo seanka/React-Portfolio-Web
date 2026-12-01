@@ -59,7 +59,7 @@ Each row is fixed by the 4.0 structure described below, not patched in 3.0.
 | `embla-carousel-autoplay` | Drop | Autoplay is dropped (DESIGN.md §8). |
 | `embla-carousel-auto-height`, `react-router-dom`, `localforage`, `match-sorter`, `sort-by` | Drop | Never imported. |
 | `gh-pages` | Drop | Deploys go through GitHub Actions. There is no `deploy` script, so `npm run deploy` doesn't exist. |
-| `playwright` | Keep for the verification pass | Screenshots at 320, 768 and 1280px in both themes (§11). Drop it if nothing uses it at ship. |
+| `playwright` | Drop | Nothing imports it. The §11 click-through runs in a browser. |
 | `vitest` | Add (dev) | Unit tests for the mappers, the riskiest logic in the app (§11). |
 
 ## 4. Folder structure
@@ -182,7 +182,7 @@ Project and education text is plain strings in arrays (CONTENT-MODEL.md §2): `d
 }
 ```
 
-With the default palette removed, `text-gray-400` doesn't exist, and a token is the only color a class can name. Arbitrary hex classes (`bg-[#…]`) are banned. A `check:tokens` script in `package.json` greps `src` for them and runs in CI. The spacing scale, radii and type sizes from DESIGN.md §3 and §5 go into the same `@theme` block.
+With the default palette removed, `text-gray-400` doesn't exist, and a token is the only color a class can name. Arbitrary hex classes (`bg-[#…]`) are banned. The one exception is CSS system colors under the `forced-colors:` variant, such as `forced-colors:bg-[color:Highlight]` on the pressed filter chip, because forced-colors mode replaces every other author color. A `check:tokens` script in `package.json` greps `src` for them and runs in CI. The spacing scale, radii and type sizes from DESIGN.md §3 and §5 go into the same `@theme` block.
 
 **Theme script.** An inline script at the top of `<head>` in `index.html` runs before first paint:
 
@@ -225,8 +225,9 @@ Everything interactive is built once in `ui/` and reused. This is where R-26, R-
 
 `index.html` gets:
 
-- `<title>` and `<meta name="description">` naming Sean and his role, using the job title settled in DESIGN.md §9.
-- Open Graph and Twitter card tags (`og:title`, `og:description`, `og:image` at an absolute URL, `og:url`), so links shared on LinkedIn or chat show a preview.
+- `<title>` and `<meta name="description">` naming Sean, with no job title: the role is a Firestore fact, and `app/usePageTitle.ts` adds it to the tab title once the work history loads.
+- Open Graph and Twitter card tags (`og:title`, `og:description`, `og:url`), so links shared on LinkedIn or chat show a preview. `og:image` needs a static image at an absolute URL, so it waits on D3.
+- A favicon in `public/`, linked as `/favicon.svg`. Vite adds the base in dev and in the build; `%BASE_URL%` here would add it twice in dev. The current one is a placeholder initial in the accent color.
 - The theme script (§6).
 - `<link rel="preconnect">` to `firestore.googleapis.com` and `firebasestorage.googleapis.com`, so both connections open while the JS loads.
 

@@ -23,7 +23,16 @@
     <!-- Open both connections while the JS loads: content reads, then the cover photo (the LCP image). -->
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://firebasestorage.googleapis.com" />
-    <title>seanka</title>
+    <!-- No job title here: the role lives in Firestore, and the tab title adds it once the page loads. -->
+    <title>Sean Anderson</title>
+    <meta name="description" content="Sean Anderson's portfolio: shipped iOS apps, other projects, work history and contact links." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Sean Anderson" />
+    <meta property="og:description" content="Shipped iOS apps, other projects, work history and contact links." />
+    <meta property="og:url" content="https://seanka.github.io/React-Portfolio-Web/" />
+    <meta name="twitter:card" content="summary" />
+    <!-- Vite adds the base (/React-Portfolio-Web/) to this path in dev and in the build. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <div id="root"></div>

@@ -6,7 +6,7 @@ import { cx } from "./cx";
 export type ButtonVariant = "accent" | "neutral";
 
 const base =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control text-body font-medium " +
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-control text-base font-medium " +
   "motion-safe:transition-colors motion-safe:duration-(--duration-hover) " +
   "disabled:opacity-50 aria-disabled:opacity-50";
 
