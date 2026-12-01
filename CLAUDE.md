@@ -4,8 +4,8 @@
 
 Sean Anderson's portfolio site, live at https://seanka.github.io/React-Portfolio-Web/. React 18, TypeScript and Vite, with all content read from Firebase Firestore at runtime.
 
-- **Live:** version 3.0.0, a single-page bento grid of dark cards.
-- **In progress:** 4.0 on branch `revamp-4.0.0`. A one-column page aimed at people hiring iOS developers, with light and dark themes. The docs below define it.
+- **Live:** version 4.0.0, a one-column page aimed at people hiring iOS developers, with light and dark themes. The docs below define it.
+- **Before:** 3.0 was a single-page bento grid of dark cards. Git history keeps its code.
 
 ## Public Repository
 
@@ -37,7 +37,7 @@ Specs live in `docs/`. Read the one that matches the task before starting.
 - **Build 4.0, don't extend 3.0.** The 3.0 code is deleted in phase 5. Fix its bugs by building the 4.0 version, not by patching it.
 - **Firestore is the source of truth for facts.** Don't type names, titles, dates or metrics into code or docs; read them from Firestore.
 - **4.0 reads only the v4 collections** (`profile`, `jobs`, `projects`, `projectCategories`, `skills`, `education`, `certifications`).
-- **Never write to or delete the v1 and v2 collections.** The live 3.0 site reads v2, and Sean keeps both as a permanent backup (CONTENT-MODEL.md §7).
+- **Never write to or delete the v1 and v2 collections.** 3.0 read v2, and Sean keeps both as a permanent backup (CONTENT-MODEL.md §7).
 - **Colors come from tokens.** No hex values in class names. No Tailwind default palette.
 - **Controls are native.** Actions are `<button>`, navigation is `<a href>`. No clickable `div`.
 - **No em dashes** in UI text, docs, comments or commit messages (antislop R-02).
@@ -67,7 +67,7 @@ Firestore security rules live in `firestore.rules` and deploy on their own with 
 
 ## Current code (4.0)
 
-Phase 5 deleted the 3.0 code on this branch. `master` keeps it until 4.0 merges. The layout follows `docs/ARCHITECTURE.md` §4, and imports use the `@/` alias for `src/`.
+Phase 5 of the revamp deleted the 3.0 code; git history keeps it. The layout follows `docs/ARCHITECTURE.md` §4, and imports use the `@/` alias for `src/`.
 
 - `src/main.tsx` renders `src/app/App.tsx`.
 - `src/app`: the page shell (skip link, header, sections in page order), the theme read, apply and toggle, and the tab title.

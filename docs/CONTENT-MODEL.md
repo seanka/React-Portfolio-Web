@@ -11,7 +11,7 @@ Rewritten 2026-11-06, the day the v4 collections were created.
 
 - **The data is shaped by what it is, not by where it sits on the page.** A job is a job and a project is a project. The next redesign changes the code, not the collections.
 - **4.0 reads only the v4 collections** listed in §2.
-- **v1 and v2 are a permanent backup.** The live 3.0 site reads v2. Never write to, migrate or delete any v1 or v2 collection (§7).
+- **v1 and v2 are a permanent backup.** 3.0 read v2. Never write to, migrate or delete any v1 or v2 collection (§7).
 - **Doc IDs are slugs**: lowercase letters, digits and dashes, such as `poke-peek`. Never display text.
 - **Dates are strings:** `"YYYY-MM"` everywhere, with `"YYYY"` also allowed for education. They sort as text and read clearly in the console.
 - **One `published` flag per doc** (except `profile`). Only `published: true` docs reach the site.
@@ -148,7 +148,7 @@ service cloud.firestore {
 
 ## 7. The v1 and v2 backup
 
-The live 3.0 site reads `home-v2`, `about-v2` and `portfolio-v2`. Nothing has read `about-data`, `about-sections`, `home-contact-data`, `portfolio-category` or `portfolio-data` since 3.0. All of them stay in Firestore permanently as a backup:
+3.0 read `home-v2`, `about-v2` and `portfolio-v2`. Nothing has read `about-data`, `about-sections`, `home-contact-data`, `portfolio-category` or `portfolio-data` since 3.0. All of them stay in Firestore permanently as a backup:
 
 - No code, script or migration writes to them or deletes them.
 - After 4.0 ships, nothing reads them, and that is fine.
