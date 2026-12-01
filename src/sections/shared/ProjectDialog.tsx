@@ -6,7 +6,7 @@ import { Carousel } from "@/ui/Carousel";
 import { Dialog } from "@/ui/Dialog";
 import { LinkButton } from "@/ui/LinkButton";
 
-import { slideWidths } from "./carouselSlides";
+import { slideWidth } from "./carouselSlides";
 import { PROJECT_LINK_LABELS } from "./format";
 import { ProjectFacts } from "./ProjectFacts";
 
@@ -36,7 +36,7 @@ function ProjectDetails({ project }: { project: Project }) {
         <Carousel
           images={project.images}
           label={`${project.title} screenshots`}
-          slideClassName={slideWidths(project.images, "dialog")}
+          slideClassName={slideWidth("dialog")}
         />
       )}
 

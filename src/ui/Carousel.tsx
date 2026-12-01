@@ -17,16 +17,18 @@ export interface CarouselProps {
   images: Image[];
   /** Names the carousel for screen readers, such as "Tide Tracker screenshots". */
   label: string;
-  /** Slide widths per breakpoint. */
-  slideClassName?: string;
+  /** Slide widths per breakpoint, chosen per image so mixed sets size each slide on its own. */
+  slideClassName?: (image: Image) => string;
   /** Loads the first slides eagerly, for a carousel above the fold. */
   eager?: boolean;
 }
 
+const defaultSlideClassName = () => "basis-[70%] medium:basis-[40%] wide:basis-[28%]";
+
 export function Carousel({
   images,
   label,
-  slideClassName = "basis-[70%] medium:basis-[40%] wide:basis-[28%]",
+  slideClassName = defaultSlideClassName,
   eager = false,
 }: CarouselProps) {
   const jump = usePrefersReducedMotion();
@@ -53,14 +55,14 @@ export function Carousel({
   return (
     <div role="region" aria-roledescription="carousel" aria-label={label}>
       <div ref={viewportRef} className="overflow-hidden">
-        <div className="-ml-3 flex touch-pan-y touch-pinch-zoom">
+        <div className="-ml-3 flex touch-pan-y touch-pinch-zoom items-center">
           {images.map((image, index) => (
             <div
               key={image.url}
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${images.length}`}
-              className={cx("min-w-0 shrink-0 grow-0 pl-3", slideClassName)}
+              className={cx("min-w-0 shrink-0 grow-0 pl-3", slideClassName(image))}
             >
               <Screenshot image={image} eager={eager && index < 2} />
             </div>

@@ -9,7 +9,7 @@ import { LinkButton } from "@/ui/LinkButton";
 import { Section } from "@/ui/Section";
 import { SectionState } from "@/ui/SectionState";
 
-import { slideWidths } from "../shared/carouselSlides";
+import { slideWidth } from "../shared/carouselSlides";
 import { PROJECT_LINK_LABELS } from "../shared/format";
 import { ProjectCard } from "../shared/ProjectCard";
 import { ProjectDialog } from "../shared/ProjectDialog";
@@ -77,7 +77,7 @@ function LeadApp({ project, onOpen }: { project: Project; onOpen: () => void }) 
           <Carousel
             images={project.images}
             label={`${project.title} screenshots`}
-            slideClassName={slideWidths(project.images, "featured")}
+            slideClassName={slideWidth("featured")}
           />
         </div>
       )}
